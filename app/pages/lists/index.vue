@@ -126,7 +126,7 @@ const { isOverDropZone } = useDropZone(dropZone, {
         </h1>
         <UButton label="Import file" icon="i-lucide-file-up" color="neutral" variant="outline" @click="fileInput?.click()" />
         <UButton label="New tierlist" icon="i-lucide-plus" @click="newListOpen = true" />
-        <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" data-testid="import-json" @change="onFileChosen">
+        <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" aria-label="Tierlist file" data-testid="import-json" @change="onFileChosen">
       </div>
       <p class="-mt-4 text-sm text-muted">
         Received a tierlist file (.json)? Open it with <strong class="font-medium">Import file</strong>, or drop it on this page.

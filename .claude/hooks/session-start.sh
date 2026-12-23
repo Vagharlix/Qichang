@@ -4,7 +4,7 @@
 # préinstallés dans ces conteneurs (@playwright/test est figé sur leur version).
 set -euo pipefail
 
-if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
+if [[ "${CLAUDE_CODE_REMOTE:-}" != "true" ]]; then
   exit 0
 fi
 

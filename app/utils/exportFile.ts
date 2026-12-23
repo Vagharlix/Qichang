@@ -3,7 +3,7 @@ import { listToCsv } from './exportCsv'
 import { downloadBlob, fileNameFor } from './exportImage'
 
 /** The JSON file is the list itself (see shared/schemas/tierlist.ts), so it can be imported back. */
-export function listToJson(list: TierList): string {
+function listToJson(list: TierList): string {
   return `${JSON.stringify({ ...list, exportedBy: 'TierMaker' }, null, 2)}\n`
 }
 

@@ -52,7 +52,7 @@ describe('sameWork', () => {
 
 describe('mergeResults', () => {
   const anilist = [
-    result('anilist', '99026', 'The Apothecary Diaries', { year: 2014, crossRefs: [{ provider: 'mal', id: '86769' }], details: { genres: ['Mystery'], crossRefs: [], altTitles: [], facts: [] } }),
+    result('anilist', '99026', 'The Apothecary Diaries', { year: 2014, crossRefs: [{ provider: 'mal', id: '86769' }], details: { genres: ['Mystery'], crossRefs: [], facts: [] } }),
     result('anilist', '1', 'Something Else', { year: 2020 }),
   ]
   const ranobedb = [
@@ -60,7 +60,7 @@ describe('mergeResults', () => {
     result('ranobedb', '14147', 'The Apothecary Witch Turned Divorce Agent', { year: 2022 }),
   ]
   const mangaupdates = [
-    result('mangaupdates', '42', 'Kusuriya no Hitorigoto', { year: 2011, altTitles: ['The Apothecary Diaries'], details: { description: 'From MU', genres: [], crossRefs: [], altTitles: [], facts: [] } }),
+    result('mangaupdates', '42', 'Kusuriya no Hitorigoto', { year: 2011, altTitles: ['The Apothecary Diaries'], details: { description: 'From MU', genres: [], crossRefs: [], facts: [] } }),
   ]
 
   it('keeps one result per work, described by the best source, with the other ids', () => {
@@ -116,7 +116,7 @@ describe('createWorkIndex', () => {
 
 describe('toMediaSummary', () => {
   it('keeps only what a list item stores', () => {
-    const summary = toMediaSummary(result('ranobedb', '1', 'A', { year: 2001, altTitles: ['B'], details: { genres: [], crossRefs: [], altTitles: [], facts: [] } }))
+    const summary = toMediaSummary(result('ranobedb', '1', 'A', { year: 2001, altTitles: ['B'], details: { genres: [], crossRefs: [], facts: [] } }))
     expect(summary).toEqual({ ref: { provider: 'ranobedb', id: '1' }, crossRefs: [], category: 'novel', title: { fallback: 'A' }, coverUrl: '', isAdult: false, year: 2001 })
   })
 })

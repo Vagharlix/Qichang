@@ -17,7 +17,7 @@ export interface MalExport {
   entries: MalEntry[]
 }
 
-export const MAX_EXPORT_BYTES = 50 * 1024 * 1024
+const MAX_EXPORT_BYTES = 50 * 1024 * 1024
 
 function decode(text: string): string {
   return text

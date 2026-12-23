@@ -83,11 +83,11 @@ export async function itemIds(container: Locator): Promise<string[]> {
  * Drag with the mouse in small steps. SortableJS (fallback mode) samples the pointer every
  * 50 ms, so an instant jump would be missed.
  */
-export async function dragWithMouse(page: Page, source: Locator, target: Locator, offset = { x: 30, y: 40 }) {
+export async function dragWithMouse(page: Page, source: Locator, target: Locator, { x = 30, y = 40 } = {}) {
   const from = (await source.boundingBox())!
   const to = (await target.boundingBox())!
   const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
-  const end = { x: to.x + offset.x, y: to.y + offset.y }
+  const end = { x: to.x + x, y: to.y + y }
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   for (let step = 1; step <= 12; step++) {

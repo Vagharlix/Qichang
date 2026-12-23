@@ -71,7 +71,7 @@ TierMaker (a provisional name) is a website for personal tierlists of anime, man
 Run the narrowest existing checks that exercise the change; `CONTRIBUTING.md` lists the commands.
 
 - Documentation-only changes: inspect the rendered Markdown, links, and final diff; code tests are not required.
-- Every code change: `pnpm lint`, `pnpm typecheck` (0 errors, tests included), `pnpm test`.
+- Every code change: `pnpm lint`, `pnpm typecheck` (0 errors, tests included), `pnpm knip` (0 unused files, exports or dependencies; a symbol used only in its own file is not exported), `pnpm test`.
 - Editor, library, search, import or export changes: the affected Playwright spec, then the whole suite against the production build (`E2E_PREVIEW=1`), the only one that sends the Content-Security-Policy.
 - Data source changes: the mapper's unit tests on a real response, and a search and an import against the real source.
 - Cover or canvas changes: the live test too (`E2E_LIVE=1`): intercepted requests hide the browser cache.

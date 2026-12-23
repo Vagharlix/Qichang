@@ -18,7 +18,6 @@ describe('MangaUpdates', () => {
     expect(result.year).toBe(2018)
     expect(result.coverUrl).toBe('https://cdn.mangaupdates.com/image/i409427.png')
     expect(result.details?.genres).toContain('Fantasy')
-    expect(result.details?.siteUrl).toMatch(/^https:\/\/www\.mangaupdates\.com\/series\//)
   })
 
   it('keeps the alternative title the search matched', () => {
@@ -68,7 +67,6 @@ describe('AniList', () => {
     coverImage: { large: 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398.jpg', color: '#e4a143' },
     description: 'E-class hunter Jinwoo Sung…<br>(Source: Webtoon)',
     genres: ['Action'],
-    siteUrl: 'https://anilist.co/manga/105398',
   }
 
   it('maps a media to a result with its MAL id and details', () => {

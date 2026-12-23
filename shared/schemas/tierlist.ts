@@ -10,11 +10,11 @@ import { isDataCover, isProxyAllowed } from '../utils/images'
 // violation) before falling back to this mode anyway.
 z.config({ jitless: true })
 
-export const CATEGORIES = ['anime', 'manga', 'manhwa', 'novel'] as const
-export const PROVIDERS = ['anilist', 'mal', 'mangaupdates', 'ranobedb', 'kitsu', 'custom'] as const
+const CATEGORIES = ['anime', 'manga', 'manhwa', 'novel'] as const
+const PROVIDERS = ['anilist', 'mal', 'mangaupdates', 'ranobedb', 'kitsu', 'custom'] as const
 
 /** Generous limits: they only exist to refuse absurd files before they reach the UI. */
-export const LIMITS = {
+const LIMITS = {
   title: 200,
   tierLabel: 40,
   tiers: 50,
@@ -73,7 +73,7 @@ const tier = z.object({
 
 const isoDate = z.string().refine(value => !Number.isNaN(Date.parse(value)), 'Invalid date')
 
-export const tierListSchema = z.object({
+const tierListSchema = z.object({
   schemaVersion: z.literal(1),
   id: text(100).min(1),
   title: z.string().transform(value => value.slice(0, LIMITS.title)),

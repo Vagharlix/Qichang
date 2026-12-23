@@ -30,6 +30,9 @@ updates:
       # (sinon deux copies dans le site), à monter avec @nuxt/ui
       - dependency-name: '@vueuse/*'
         update-types: ['version-update:semver-major']
+      # h3 suit la version embarquée par Nitro
+      - dependency-name: 'h3'
+        update-types: ['version-update:semver-major']
       # les types suivent la version de Node (.node-version)
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']

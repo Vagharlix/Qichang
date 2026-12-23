@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { isProxyAllowed } from '#shared/utils/images'
 
 /** Raster formats only: an SVG served from our origin could run scripts. */
-export const ALLOWED_IMAGE_TYPES: readonly string[] = [
+const ALLOWED_IMAGE_TYPES: readonly string[] = [
   'image/jpeg',
   'image/png',
   'image/webp',

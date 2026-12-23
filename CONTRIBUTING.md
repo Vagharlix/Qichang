@@ -30,6 +30,7 @@ These are the commands CI runs; [tests/unit/README.md](tests/unit/README.md) and
 ```bash
 pnpm lint                     # ESLint
 pnpm typecheck                # app, server and tests, 0 errors
+pnpm knip                     # unused files, exports and dependencies, 0
 pnpm test                     # Vitest
 pnpm build                    # production build, in .output/
 E2E_PREVIEW=1 pnpm test:e2e   # Playwright against that build

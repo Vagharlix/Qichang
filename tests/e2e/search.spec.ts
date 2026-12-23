@@ -7,7 +7,7 @@ function aniListMedia(id: number, title: string, extra: Record<string, unknown> 
     id, idMal: id + 1000, type: 'MANGA', format: 'NOVEL', status: 'RELEASING', countryOfOrigin: 'JP', isAdult: false,
     startDate: { year: 2014 }, title: { romaji: null, english: title, native: null }, synonyms: [],
     coverImage: { large: `https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/${id}.jpg`, color: '#aa3355' },
-    description: `Summary of ${title} from AniList.`, genres: ['Mystery'], siteUrl: `https://anilist.co/manga/${id}`,
+    description: `Summary of ${title} from AniList.`, genres: ['Mystery'],
     episodes: null, chapters: null, volumes: null, ...extra,
   }
 }
@@ -50,7 +50,7 @@ async function routeSources(page: Page, sources: Sources) {
   await page.route('**/api/ranobedb/search?**', route => route.fulfill({ json: sources.ranobedb ?? [] }))
   await page.route('**/api/mangaupdates/search?**', route => route.fulfill({ json: sources.mangaupdates ?? [] }))
   await page.route('**/api/ranobedb/series/**', route => route.fulfill({
-    json: { description: 'Summary from RanobeDB.', genres: [], crossRefs: [{ provider: 'anilist', id: '99026' }], altTitles: [], facts: ['3 volumes'] },
+    json: { description: 'Summary from RanobeDB.', genres: [], crossRefs: [{ provider: 'anilist', id: '99026' }], facts: ['3 volumes'] },
   }))
 }
 

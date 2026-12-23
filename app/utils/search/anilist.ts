@@ -27,7 +27,6 @@ export interface AniListMedia {
   coverImage?: { large?: string | null, color?: string | null } | null
   description?: string | null
   genres?: (string | null)[] | null
-  siteUrl?: string | null
   episodes?: number | null
   chapters?: number | null
   volumes?: number | null
@@ -43,7 +42,7 @@ export const MEDIA_SUMMARY_FIELDS = `
 `
 const MEDIA_FIELDS = `${MEDIA_SUMMARY_FIELDS}
   description(asHtml: false)
-  genres siteUrl episodes chapters volumes
+  genres episodes chapters volumes
 `
 
 /**
@@ -99,7 +98,7 @@ export function uncoveredReason(media: AniListMedia): UncoveredReason | null {
   return media.type === 'ANIME' ? 'music' : 'region'
 }
 
-export function aniListDetails(media: AniListMedia): MediaDetails {
+function aniListDetails(media: AniListMedia): MediaDetails {
   const facts: string[] = []
   if (media.status && STATUSES[media.status]) facts.push(STATUSES[media.status]!)
   const count = (value: number | null | undefined, unit: string) => {
@@ -111,9 +110,7 @@ export function aniListDetails(media: AniListMedia): MediaDetails {
   return {
     description: plainText(media.description) || undefined,
     genres: (media.genres ?? []).filter((genre): genre is string => !!genre),
-    siteUrl: media.siteUrl ?? undefined,
     crossRefs: media.idMal ? [{ provider: 'mal', id: String(media.idMal) }] : [],
-    altTitles: (media.synonyms ?? []).filter((title): title is string => !!title),
     facts,
   }
 }

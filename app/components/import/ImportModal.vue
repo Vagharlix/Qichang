@@ -157,6 +157,7 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
           <input
             type="file"
             accept=".xml,.gz,application/xml,text/xml,application/gzip"
+            aria-label="Export file (.xml or .xml.gz)"
             class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-elevated file:px-3 file:py-1.5 file:text-sm"
             data-testid="mal-file"
             :disabled="phase === 'loading'"

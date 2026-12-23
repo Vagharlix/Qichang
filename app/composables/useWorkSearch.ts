@@ -14,7 +14,7 @@ function remember(key: string, results: SearchResult[]) {
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!)
 }
 
-export function normalizeTerms(raw: string): string {
+function normalizeTerms(raw: string): string {
   return raw.trim().replace(/\s+/g, ' ')
 }
 

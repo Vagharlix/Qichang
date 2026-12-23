@@ -63,7 +63,6 @@ describe('Kitsu', () => {
     expect(result.isAdult).toBe(false)
     expect(result.coverUrl).toBe('https://media.kitsu.app/anime/poster_images/8494/small.jpg')
     expect(result.details?.facts).toEqual(['Finished', '1 episode'])
-    expect(result.details?.siteUrl).toBe('https://kitsu.app/anime/11185')
     expect(kitsuToResult(kitsu('anime', 'OVA', { ageRating: 'R18' }), 'anime').isAdult).toBe(true)
   })
 })

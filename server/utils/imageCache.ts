@@ -7,7 +7,7 @@ export interface CachedImageFile {
   mtime: number
 }
 
-export const DEFAULT_IMAGE_CACHE_MAX_MB = 1024
+const DEFAULT_IMAGE_CACHE_MAX_MB = 1024
 const SWEEP_EVERY_MS = 60 * 60 * 1000
 
 /**

@@ -16,6 +16,17 @@ describe('plainText', () => {
     expect(plainText('<script>alert(1)</script>Safe <b onclick="x">text</b>')).toBe('alert(1)Safe text')
   })
 
+  it('keeps a "<" that opens no tag', () => {
+    expect(plainText('Level < 5 <i>only</i>')).toBe('Level < 5 only')
+  })
+
+  it('stays fast on long malformed texts', () => {
+    const started = performance.now()
+    for (const part of ['<', '[', '[a](', '[a]((x)', ' ', '\n', '</p> ']) plainText(part.repeat(50_000))
+    stripFormatSuffix(`a${' '.repeat(50_000)}b`)
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+
   it('cuts long texts', () => {
     expect(plainText('a'.repeat(50), 10)).toBe(`${'a'.repeat(9)}…`)
     expect(plainText(null)).toBe('')

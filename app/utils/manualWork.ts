@@ -7,9 +7,9 @@ import { isDataCover } from '#shared/utils/images'
 import { newId } from './ids'
 
 /** Size of the stored cover: enough for the largest cover size and the PNG export. */
-export const MANUAL_COVER_MAX = { width: 230, height: 325 }
+const MANUAL_COVER_MAX = { width: 230, height: 325 }
 /** Image files larger than this are refused before being read. */
-export const MANUAL_COVER_MAX_BYTES = 15 * 1024 * 1024
+const MANUAL_COVER_MAX_BYTES = 15 * 1024 * 1024
 
 export interface ManualWorkInput {
   title: string

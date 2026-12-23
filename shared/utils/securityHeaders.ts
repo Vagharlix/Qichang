@@ -1,7 +1,7 @@
 import { DIRECT_CORS_HOSTS } from './images'
 
 /** APIs the browser calls itself (AniList GraphQL, Kitsu); everything else goes through our server. */
-export const BROWSER_API_ORIGINS: readonly string[] = ['https://graphql.anilist.co', 'https://kitsu.app']
+const BROWSER_API_ORIGINS: readonly string[] = ['https://graphql.anilist.co', 'https://kitsu.app']
 
 /**
  * Content-Security-Policy of every page. Scripts and styles stay on our own origin; inline ones are

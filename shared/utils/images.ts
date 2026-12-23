@@ -7,14 +7,14 @@
  */
 export const DIRECT_CORS_HOSTS: readonly string[] = ['s4.anilist.co', 'cdn.myanimelist.net']
 
-export const PROXY_ALLOWED_HOSTS: readonly string[] = [
+const PROXY_ALLOWED_HOSTS: readonly string[] = [
   ...DIRECT_CORS_HOSTS,
   'cdn.mangaupdates.com',
   'images.ranobedb.org',
   'media.kitsu.app',
 ]
 
-export const IMAGE_PROXY_PATH = '/api/img'
+const IMAGE_PROXY_PATH = '/api/img'
 
 /**
  * Covers of works added by hand: a small image chosen by the user, kept in the list itself as a

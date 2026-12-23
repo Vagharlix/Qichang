@@ -84,11 +84,9 @@ export function rdToDetails(series: RdSeries): MediaDetails {
   }
   return {
     // Drop the trailing "[From [Publisher](url)]" credit line once the links are flattened.
-    description: plainText(series.book_description?.description).replace(/\n*\[From [^\]\n]*\]$/, '').trim() || undefined,
+    description: plainText(series.book_description?.description).replace(/\[From [^\]\n]*\]$/, '').trim() || undefined,
     genres: (series.tags ?? []).filter(tag => tag.ttype === 'genre').map(tag => tag.name[0]!.toUpperCase() + tag.name.slice(1)),
-    siteUrl: `https://ranobedb.org/series/${series.id}`,
     crossRefs: crossRefs(series),
-    altTitles: rdToResult(series).altTitles,
     facts,
   }
 }

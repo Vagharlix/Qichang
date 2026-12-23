@@ -6,7 +6,7 @@ import { normalizeTitle } from '#shared/utils/text'
 type Work = MediaSummary & { altTitles?: string[] }
 
 /** Sources by trust, best first (decision Q12): the first one describes a merged result. */
-export const SOURCE_PRIORITY = ['anilist', 'kitsu', 'ranobedb', 'mangaupdates'] as const
+const SOURCE_PRIORITY = ['anilist', 'kitsu', 'ranobedb', 'mangaupdates'] as const
 
 const MAX_YEAR_GAP = 3
 
@@ -19,7 +19,7 @@ function titlesOf(work: Work): Set<string> {
   return new Set(
     [title.romaji, title.english, title.native, title.fallback, ...(work.altTitles ?? [])]
       .filter((value): value is string => !!value)
-      .map(normalizeTitle)
+      .map(value => normalizeTitle(value))
       .filter(value => value.length >= 2),
   )
 }
@@ -99,8 +99,8 @@ function matchRank(result: SearchResult, terms: string): number {
 }
 
 /** Whether every word of the terms appears in one of the titles (typos aside, a loose match). */
-export function matchesTerms(result: SearchResult, terms: string): boolean {
-  const words = terms.split(/\s+/).map(normalizeTitle).filter(Boolean)
+function matchesTerms(result: SearchResult, terms: string): boolean {
+  const words = terms.split(/\s+/).map(word => normalizeTitle(word)).filter(Boolean)
   const titles = [...titlesOf(result)]
   return words.every(word => titles.some(title => title.includes(word)))
 }
