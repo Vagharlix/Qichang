@@ -169,7 +169,9 @@ test('exports a lighter JPEG from the Share menu', async ({ page }) => {
   await card(page, first).focus()
   await page.keyboard.press('1')
 
-  await page.locator('#share').click()
+  await action(page, 'share').click()
+  // Le menu tient son nom du bouton : un `id` posé sur celui-ci romprait le lien.
+  await expect(page.getByRole('menu')).toHaveAccessibleName(/./)
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('[data-share="jpg"]').click(),

@@ -17,7 +17,7 @@ A test finds an element by its `id` (a control that exists once: `#export-image`
 - the test's own data: titles of works and lists, names of tiers;
 - a message whose content is what the scenario proves: a spoken announcement, which source is busy and for how long. The element is still found by its `id` or role.
 
-Submit buttons are found by the form they belong to: `[form="import-form"]`. The shared selectors are in `helpers.ts`.
+A button that opens a menu takes a `data-action`, never an `id`: the menu is named by the id its component gives the button. Submit buttons are found by the form they belong to: `[form="import-form"]`. The shared selectors are in `helpers.ts`.
 
 ## Scenarios
 

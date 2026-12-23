@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { itemIds, newList, routeCovers, tier, toasts, unranked, waitForSave } from './helpers'
+import { action, itemIds, newList, routeCovers, tier, toasts, unranked, waitForSave } from './helpers'
 
 function anime(id: number, title: string, extra: Record<string, unknown> = {}) {
   return {
@@ -131,7 +131,7 @@ test('exports the list as a spreadsheet', async ({ page }) => {
   await readAniList(page, 'tester')
   await page.locator('#import-confirm').click()
 
-  await page.locator('#share').click()
+  await action(page, 'share').click()
   const downloadPromise = page.waitForEvent('download')
   await page.locator('[data-share="csv"]').click()
   const download = await downloadPromise
