@@ -10,6 +10,15 @@ The Playwright suite drives the real site in Chromium at desktop size. It keeps 
 - `dragWithMouse` moves in small steps: SortableJS samples the pointer every 50 ms.
 - Traces are recorded only when a failed test is retried.
 
+## Selectors
+
+A test finds an element by its `id` (a control that exists once: `#export-image`), a `data-*` attribute (one that repeats, or a state: `[data-tier-id]`, `[data-action="rename"]`, `data-state="saved"`) or its ARIA role, never by the wording of the interface, so that rewording a button breaks nothing. Two kinds of text remain:
+
+- the test's own data: titles of works and lists, names of tiers;
+- a message whose content is what the scenario proves: a spoken announcement, which source is busy and for how long. The element is still found by its `id` or role.
+
+A button that opens a menu takes a `data-action`, never an `id`: the menu is named by the id its component gives the button. Submit buttons are found by the form they belong to: `[form="import-form"]`. The shared selectors are in `helpers.ts`.
+
 ## Scenarios
 
 ### `editor.spec.ts`

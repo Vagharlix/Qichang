@@ -87,28 +87,31 @@ async function exportImage(format: ExportFormat = 'auto') {
 const shareItems = computed<DropdownMenuItem[][]>(() => [
   [
     {
-      label: 'Tierlist file (.json)',
-      description: 'To send: your friend opens it with Import file, in My tierlists, and can edit it.',
-      icon: 'i-lucide-file-json',
-      onSelect: () => downloadListJson(store.list),
+      'label': 'Tierlist file (.json)',
+      'description': 'To send: your friend opens it with Import file, in My tierlists, and can edit it.',
+      'icon': 'i-lucide-file-json',
+      'data-share': 'json',
+      'onSelect': () => downloadListJson(store.list),
     },
     {
-      label: 'Image (.png)',
-      description: 'To post or send as a picture. Every pixel kept, but heavy for a big list.',
-      icon: 'i-lucide-image',
-      disabled: !store.list.tiers.length || exporting.value,
-      onSelect: () => void exportImage('png'),
+      'label': 'Image (.png)',
+      'description': 'To post or send as a picture. Every pixel kept, but heavy for a big list.',
+      'icon': 'i-lucide-image',
+      'disabled': !store.list.tiers.length || exporting.value,
+      'data-share': 'png',
+      'onSelect': () => void exportImage('png'),
     },
     {
-      label: 'Image, smaller file (.jpg)',
-      description: 'About 5 times lighter, nearly the same look: for big lists and chat apps.',
-      icon: 'i-lucide-image-minus',
-      disabled: !store.list.tiers.length || exporting.value,
-      onSelect: () => void exportImage('jpeg'),
+      'label': 'Image, smaller file (.jpg)',
+      'description': 'About 5 times lighter, nearly the same look: for big lists and chat apps.',
+      'icon': 'i-lucide-image-minus',
+      'disabled': !store.list.tiers.length || exporting.value,
+      'data-share': 'jpg',
+      'onSelect': () => void exportImage('jpeg'),
     },
   ],
   [
-    { label: 'Spreadsheet (.csv)', icon: 'i-lucide-sheet', onSelect: () => downloadListCsv(store.list) },
+    { 'label': 'Spreadsheet (.csv)', 'icon': 'i-lucide-sheet', 'data-share': 'csv', 'onSelect': () => downloadListCsv(store.list) },
   ],
 ])
 </script>
@@ -118,10 +121,11 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
     <AppHeader wide>
       <span
         v-if="store.ready"
+        id="save-state"
         class="mr-2 flex items-center gap-1 text-xs"
         :class="store.saveState === 'error' ? 'text-error' : 'text-muted'"
         role="status"
-        data-testid="save-state"
+        :data-state="store.saveState"
       >
         <UIcon :name="store.saveState === 'error' ? 'i-lucide-cloud-alert' : 'i-lucide-check'" class="size-3.5" />
         {{ saveLabel }}
@@ -136,6 +140,8 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
 
       <UAlert
         v-else-if="store.status === 'missing' || store.status === 'error'"
+        id="list-unavailable"
+        :data-status="store.status"
         :color="store.status === 'missing' ? 'neutral' : 'error'"
         variant="subtle"
         :title="store.status === 'missing' ? 'This tierlist does not exist in this browser' : 'This tierlist could not be opened'"
@@ -146,6 +152,7 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
       <template v-else>
         <div class="flex flex-wrap items-center gap-2">
           <UInput
+            id="list-title"
             v-model="store.list.title"
             aria-label="Tierlist title"
             :maxlength="200"
@@ -154,12 +161,12 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
             class="min-w-48 flex-1"
             :ui="{ base: 'font-semibold' }"
           />
-          <UBadge :label="CATEGORY_LABELS[store.list.category]" color="primary" variant="subtle" />
+          <UBadge :data-category="store.list.category" :label="CATEGORY_LABELS[store.list.category]" color="primary" variant="subtle" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Tierlist actions">
-          <UButton icon="i-lucide-plus" label="Add tier" color="neutral" variant="outline" @click="store.addTier()" />
-          <UButton icon="i-lucide-import" label="Import list" color="neutral" variant="outline" @click="importOpen = true" />
+          <UButton id="add-tier" icon="i-lucide-plus" label="Add tier" color="neutral" variant="outline" @click="store.addTier()" />
+          <UButton id="open-import" icon="i-lucide-import" label="Import list" color="neutral" variant="outline" @click="importOpen = true" />
 
           <UPopover>
             <UButton icon="i-lucide-settings-2" label="Display" color="neutral" variant="outline" />
@@ -177,10 +184,10 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
           </UPopover>
 
           <div class="ml-auto flex flex-wrap items-center gap-2">
-            <USwitch v-model="includeUnranked" label="Include unranked" size="sm" />
-            <UButton icon="i-lucide-image-down" :label="exportLabel" :loading="exporting" :disabled="!store.list.tiers.length" title="PNG, or a lighter JPEG when the PNG would weigh over 8 MB" @click="exportImage()" />
+            <USwitch id="include-unranked" v-model="includeUnranked" label="Include unranked" size="sm" />
+            <UButton id="export-image" icon="i-lucide-image-down" :label="exportLabel" :loading="exporting" :disabled="!store.list.tiers.length" title="PNG, or a lighter JPEG when the PNG would weigh over 8 MB" @click="exportImage()" />
             <UDropdownMenu :items="shareItems" :content="{ align: 'end' }" :ui="{ content: 'w-80', itemDescription: 'whitespace-normal' }">
-              <UButton icon="i-lucide-share-2" label="Share" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" />
+              <UButton data-action="share" icon="i-lucide-share-2" label="Share" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" />
             </UDropdownMenu>
           </div>
         </div>
@@ -192,7 +199,7 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
         -->
         <div class="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_26rem]">
           <TierBoard class="order-3 lg:order-1" />
-          <div class="contents lg:sticky lg:top-4 lg:order-2 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:gap-4 lg:overflow-y-auto" data-testid="side-column">
+          <div class="contents lg:sticky lg:top-4 lg:order-2 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:gap-4 lg:overflow-y-auto">
             <SearchPanel class="order-1 lg:shrink-0" />
             <TierItemPreview class="order-2 lg:shrink-0" />
             <TierReserve class="order-4 lg:flex lg:min-h-48 lg:flex-1 lg:flex-col" />
@@ -214,7 +221,7 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
 
       <ImportModal v-if="store.ready" v-model:open="importOpen" />
 
-      <div class="sr-only" aria-live="polite" aria-atomic="true">
+      <div id="announcement" class="sr-only" aria-live="polite" aria-atomic="true">
         {{ store.announcement }}
       </div>
     </main>

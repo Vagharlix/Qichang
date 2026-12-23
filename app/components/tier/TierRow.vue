@@ -50,12 +50,13 @@ function deleteTier() {
         :class="tier.label.length <= 3 ? 'text-2xl' : 'text-sm'"
         :style="{ backgroundColor: tier.color, color: labelColor, minHeight }"
         :aria-label="`Edit tier ${tier.label || '(unnamed)'}`"
+        data-action="edit-tier"
       >
         <span class="line-clamp-4 w-full">{{ tier.label }}</span>
       </button>
 
       <template #content>
-        <div class="w-64 space-y-3 p-3">
+        <div class="w-64 space-y-3 p-3" :data-tier-editor="tierId">
           <UFormField label="Label">
             <UInput :model-value="tier.label" :maxlength="40" class="w-full" autofocus @update:model-value="setLabel" />
           </UFormField>
@@ -70,6 +71,7 @@ function deleteTier() {
                 :class="tier.color.toLowerCase() === color && 'ring-2 ring-inverted'"
                 :style="{ backgroundColor: color }"
                 :aria-label="`Colour ${color}`"
+                :data-color="color"
                 @click="store.updateTier(tierId, { color })"
               />
               <label class="relative size-6 cursor-pointer overflow-hidden rounded-sm border border-default" title="Custom colour">
@@ -81,10 +83,10 @@ function deleteTier() {
           </UFormField>
 
           <div class="grid grid-cols-2 gap-1.5">
-            <UButton size="xs" color="neutral" variant="soft" icon="i-lucide-arrow-up-to-line" label="Add above" @click="insertTier(0)" />
+            <UButton size="xs" color="neutral" variant="soft" icon="i-lucide-arrow-up-to-line" label="Add above" data-action="add-above" @click="insertTier(0)" />
             <UButton size="xs" color="neutral" variant="soft" icon="i-lucide-arrow-down-to-line" label="Add below" @click="insertTier(1)" />
             <UButton size="xs" color="neutral" variant="soft" icon="i-lucide-eraser" label="Clear items" :disabled="!tier.itemIds.length" @click="store.clearTier(tierId)" />
-            <UButton size="xs" color="error" variant="soft" icon="i-lucide-trash-2" label="Delete tier" @click="deleteTier" />
+            <UButton size="xs" color="error" variant="soft" icon="i-lucide-trash-2" label="Delete tier" data-action="delete-tier" @click="deleteTier" />
           </div>
         </div>
       </template>
@@ -112,7 +114,7 @@ function deleteTier() {
         <UIcon name="i-lucide-grip-horizontal" class="size-4" />
       </span>
       <UButton
-        size="xs" color="neutral" variant="ghost" icon="i-lucide-chevron-down"
+        size="xs" color="neutral" variant="ghost" icon="i-lucide-chevron-down" data-action="move-down"
         :disabled="isLast" :aria-label="`Move tier ${tier.label} down`" @click="store.moveTier(tierId, 1)"
       />
     </div>

@@ -9,11 +9,11 @@ const emit = defineEmits<{ rename: [], duplicate: [], export: [], delete: [] }>(
 const updated = useTimeAgo(() => props.summary.updatedAt)
 const menu = computed<DropdownMenuItem[][]>(() => [
   [
-    { label: 'Rename', icon: 'i-lucide-pencil', onSelect: () => emit('rename') },
-    { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => emit('duplicate') },
-    { label: 'Export file (.json)', icon: 'i-lucide-file-down', onSelect: () => emit('export') },
+    { 'label': 'Rename', 'icon': 'i-lucide-pencil', 'data-action': 'rename', 'onSelect': () => emit('rename') },
+    { 'label': 'Duplicate', 'icon': 'i-lucide-copy', 'data-action': 'duplicate', 'onSelect': () => emit('duplicate') },
+    { 'label': 'Export file (.json)', 'icon': 'i-lucide-file-down', 'data-action': 'export', 'onSelect': () => emit('export') },
   ],
-  [{ label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => emit('delete') }],
+  [{ 'label': 'Delete', 'icon': 'i-lucide-trash-2', 'color': 'error', 'data-action': 'delete', 'onSelect': () => emit('delete') }],
 ])
 </script>
 
@@ -46,7 +46,7 @@ const menu = computed<DropdownMenuItem[][]>(() => [
         </p>
       </div>
       <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-        <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" class="relative z-10" :aria-label="`Actions for ${summary.title}`" />
+        <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" class="relative z-10" data-action="menu" :aria-label="`Actions for ${summary.title}`" />
       </UDropdownMenu>
     </div>
   </article>

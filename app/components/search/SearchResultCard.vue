@@ -46,6 +46,7 @@ function onKeydown(event: KeyboardEvent) {
     :aria-pressed="previewed"
     :title="title"
     :data-result="`${result.ref.provider}:${result.ref.id}`"
+    :data-in-list="inList"
     class="search-result group w-[84px] shrink-0 touch-manipulation select-none rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary"
     :class="[inList ? 'is-in-list cursor-pointer' : 'cursor-grab active:cursor-grabbing', previewed && 'bg-primary/15']"
     @click="store.previewResult(result)"

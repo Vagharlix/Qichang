@@ -49,9 +49,11 @@ function add(container: string | null) {
 <template>
   <section
     v-if="media"
+    id="preview"
     :aria-label="store.candidate ? 'Search result' : 'Selected work'"
     class="flex gap-4 rounded-md border border-default bg-elevated/50 p-3"
-    data-testid="preview"
+    :data-kind="store.candidate ? 'result' : 'item'"
+    :data-provider="media.ref.provider"
   >
     <CoverImage
       v-if="media.coverUrl"
@@ -86,7 +88,7 @@ function add(container: string | null) {
           {{ error }}
         </p>
         <template v-else-if="details?.description">
-          <p class="whitespace-pre-line" :class="!expanded && 'line-clamp-4'" data-testid="description">
+          <p id="preview-description" class="whitespace-pre-line" :class="!expanded && 'line-clamp-4'">
             {{ details.description }}
           </p>
           <UButton
@@ -131,6 +133,7 @@ function add(container: string | null) {
           :variant="item && location?.container === tier.id ? 'solid' : 'outline'"
           color="neutral"
           :label="tier.label || '(unnamed)'"
+          :data-move-to="tier.id"
           @click="item ? store.moveItem(item.id, tier.id) : add(tier.id)"
         />
         <UButton
@@ -138,6 +141,7 @@ function add(container: string | null) {
           :variant="item && location?.container === null ? 'solid' : 'outline'"
           color="neutral"
           label="Unranked"
+          data-move-to="unranked"
           @click="item ? store.moveItem(item.id, null) : add(null)"
         />
         <UButton

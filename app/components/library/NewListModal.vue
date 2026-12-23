@@ -35,7 +35,7 @@ function submit() {
       <form id="new-list-form" class="space-y-4" @submit.prevent="submit">
         <URadioGroup v-model="category" :items="items" variant="card" legend="Category" class="w-full" :ui="{ fieldset: 'grid gap-2 sm:grid-cols-2' }" />
         <UFormField label="Title" hint="Optional">
-          <UInput v-model="title" :maxlength="200" placeholder="My tierlist" class="w-full" />
+          <UInput id="new-list-title" v-model="title" :maxlength="200" placeholder="My tierlist" class="w-full" />
         </UFormField>
       </form>
     </template>

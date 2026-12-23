@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { itemIds, routeCovers, tier, toastTitle, unranked, waitForSave } from './helpers'
+import { action, itemIds, newList, routeCovers, tier, toasts, unranked, waitForSave } from './helpers'
 
 function anime(id: number, title: string, extra: Record<string, unknown> = {}) {
   return {
@@ -41,12 +41,14 @@ async function routeAniList(page: Page) {
   })
 }
 
-async function newAnimeList(page: Page) {
-  await page.goto('/lists')
-  await page.getByRole('button', { name: 'New tierlist' }).first().click()
-  await page.getByRole('button', { name: 'Create' }).click()
-  await expect(page).toHaveURL(/\/lists\/[\w-]+$/)
+/** Lit la liste AniList d'un utilisateur dans la fenêtre d'import. */
+async function readAniList(page: Page, userName: string) {
+  await page.locator('#anilist-user').fill(userName)
+  await page.locator('[form="import-form"]').click()
 }
+
+/** Une ligne de la revue qui nomme ou compte ce que l'import laisse de côté. */
+const leftOut = (page: Page, reason: string) => page.locator(`#import-review [data-left-out="${reason}"]`)
 
 test.beforeEach(async ({ page }) => {
   await routeCovers(page)
@@ -54,46 +56,41 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('imports a public AniList list into Unranked, then by score', async ({ page }) => {
-  await newAnimeList(page)
-  await page.getByRole('button', { name: 'Import list' }).click()
-  const dialog = page.getByRole('dialog')
+  await newList(page, 'anime')
+  await page.locator('#open-import').click()
+  await readAniList(page, 'nobody')
+  await expect(page.locator('#import-error')).toContainText('nobody')
 
-  await dialog.getByLabel('AniList username').fill('nobody')
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
-  await expect(dialog.getByText('No AniList user is called “nobody”.')).toBeVisible()
-
-  await dialog.getByLabel('AniList username').fill('tester')
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
-  const review = dialog.getByTestId('import-review')
-  await expect(review).toContainText('Found 5 works in tester’s AniList list.')
+  await readAniList(page, 'tester')
+  await expect(page.locator('#import-found')).toHaveText('5')
   // Named rather than dropped silently, with a link to the work.
-  await expect(review).toContainText('1 is a music video, which tierlists leave out: Music Video')
-  await expect(review.getByRole('link', { name: 'Music Video' })).toHaveAttribute('href', 'https://anilist.co/anime/5')
+  await expect(leftOut(page, 'music').getByRole('link', { name: 'Music Video' })).toHaveAttribute('href', 'https://anilist.co/anime/5')
   // Planning is left out by default.
-  await expect(review.getByRole('checkbox', { name: 'Plan to watch (1)' })).not.toBeChecked()
-  await dialog.getByRole('button', { name: 'Add 3 works' }).click()
+  const planning = page.locator('#import-review [role="checkbox"][data-status="planning"]')
+  await expect(planning).not.toBeChecked()
+  await expect(page.locator('#import-confirm')).toContainText('3')
+  await page.locator('#import-confirm').click()
 
-  await expect(toastTitle(page, '3 works imported')).toBeVisible()
+  await expect(toasts(page)).toHaveText(/^3 /)
   await expect(page.locator('#unranked-heading')).toContainText('(3)')
 
   // Again, placing by score: the works already there are skipped.
-  await page.getByRole('button', { name: 'Import list' }).click()
-  await dialog.getByLabel('AniList username').fill('tester')
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
-  await expect(review).toContainText('3 already in this tierlist are skipped.')
-  await review.getByRole('checkbox', { name: 'Plan to watch (1)' }).check()
-  await review.getByText('In tiers, by score').click()
-  await expect(review.getByText('1 without a score go to Unranked.')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Add 1 work' }).click()
+  await page.locator('#open-import').click()
+  await readAniList(page, 'tester')
+  await expect(leftOut(page, 'in-list')).toContainText('3')
+  await planning.check()
+  await page.locator('#import-review [role="radio"][value="score"]').click()
+  await expect(page.locator('#import-unscored')).toContainText('1')
+  await expect(page.locator('#import-confirm')).toContainText('1')
+  await page.locator('#import-confirm').click()
   await expect(page.locator('#unranked-heading')).toContainText('(4)')
   await waitForSave(page)
 })
 
 test('imports a MyAnimeList export by score through AniList', async ({ page }) => {
-  await newAnimeList(page)
-  await page.getByRole('button', { name: 'Import list' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('radio', { name: 'MyAnimeList' }).click()
+  await newList(page, 'anime')
+  await page.locator('#open-import').click()
+  await page.locator('#import-form [role="radio"][value="mal"]').click()
   const xml = `<?xml version="1.0" encoding="UTF-8" ?><myanimelist><myinfo><user_export_type>1</user_export_type></myinfo>
     <anime><series_animedb_id>1010</series_animedb_id><series_title><![CDATA[Ten]]></series_title><my_score>10</my_score><my_status>Completed</my_status></anime>
     <anime><series_animedb_id>1011</series_animedb_id><series_title><![CDATA[Five]]></series_title><my_score>5</my_score><my_status>Dropped</my_status></anime>
@@ -108,18 +105,18 @@ test('imports a MyAnimeList export by score through AniList', async ({ page }) =
       included: [{ id: '42', type: 'anime', attributes: { canonicalTitle: 'Only on Kitsu', subtype: 'special', startDate: '2014-10-04', posterImage: { small: 'https://media.kitsu.app/anime/42/small.jpg' } } }],
     },
   }))
-  await dialog.getByTestId('mal-file').setInputFiles({ name: 'animelist.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) })
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
+  await page.locator('#mal-file').setInputFiles({ name: 'animelist.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) })
+  await page.locator('[form="import-form"]').click()
 
-  const review = dialog.getByTestId('import-review')
-  await expect(review).toContainText('Found 3 works in your MyAnimeList export.')
-  await expect(review).toContainText('1 could not be found on AniList or Kitsu: Unknown anywhere')
-  await expect(review.getByRole('link', { name: 'Unknown anywhere' })).toHaveAttribute('href', 'https://myanimelist.net/anime/999')
-  await review.getByText('In tiers, by score').click()
-  await expect(review.getByRole('row', { name: 'S 10 1', exact: true })).toBeVisible()
-  await expect(review.getByRole('row', { name: 'A 9 0', exact: true })).toBeVisible()
-  await expect(review.getByText('1 without a score go to Unranked.')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Add 3 works' }).click()
+  await expect(page.locator('#import-found')).toHaveText('3')
+  await expect(leftOut(page, 'missing').getByRole('link', { name: 'Unknown anywhere' })).toHaveAttribute('href', 'https://myanimelist.net/anime/999')
+  const review = page.locator('#import-review')
+  await review.locator('[role="radio"][value="score"]').click()
+  // Tier, scores, nombre d'œuvres.
+  await expect(review.getByRole('row').nth(1).getByRole('cell')).toHaveText(['S', '10', '1'])
+  await expect(review.getByRole('row').nth(2).getByRole('cell')).toHaveText(['A', '9', '0'])
+  await expect(page.locator('#import-unscored')).toContainText('1')
+  await page.locator('#import-confirm').click()
 
   // 10 → S and 5 → F: the score range 5-10 is split between the six tiers.
   await expect.poll(async () => (await itemIds(tier(page, 0))).length).toBe(1)
@@ -129,16 +126,14 @@ test('imports a MyAnimeList export by score through AniList', async ({ page }) =
 })
 
 test('exports the list as a spreadsheet', async ({ page }) => {
-  await newAnimeList(page)
-  await page.getByRole('button', { name: 'Import list' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('AniList username').fill('tester')
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
-  await dialog.getByRole('button', { name: 'Add 3 works' }).click()
+  await newList(page, 'anime')
+  await page.locator('#open-import').click()
+  await readAniList(page, 'tester')
+  await page.locator('#import-confirm').click()
 
-  await page.getByRole('button', { name: 'Share' }).click()
+  await action(page, 'share').click()
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('menuitem', { name: 'Spreadsheet (.csv)' }).click()
+  await page.locator('[data-share="csv"]').click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe('my-anime-tierlist.csv')
   const csv = await readFile(await download.path(), 'utf8')
