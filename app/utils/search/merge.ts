@@ -14,7 +14,7 @@ function refsOf(work: Work): ExternalRef[] {
 
 /** Toutes les clés d'une œuvre : la sienne et celles qu'elle a chez les autres sources. */
 export function workKeys(work: MediaSummary): string[] {
-  return refsOf(work).map(refKey)
+  return refsOf(work).map(ref => refKey(ref))
 }
 
 function titlesOf(work: Work): Set<string> {
