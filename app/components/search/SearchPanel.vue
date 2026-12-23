@@ -50,8 +50,9 @@ function onEscape() {
 </script>
 
 <template>
-  <section aria-label="Search" class="space-y-2">
+  <section id="search" aria-label="Search" class="space-y-2">
     <UInput
+      id="search-terms"
       ref="input"
       v-model="terms"
       type="search"
@@ -91,13 +92,13 @@ function onEscape() {
 
       <VueDraggable
         v-if="results.length"
+        id="search-results"
         :model-value="results"
         v-bind="dragOptions"
         :clone="clone"
         class="flex max-h-[19rem] flex-wrap content-start gap-1 overflow-y-auto rounded-md border border-default p-1"
         role="group"
         aria-label="Search results"
-        data-testid="search-results"
       >
         <SearchResultCard
           v-for="result in results"
@@ -109,7 +110,7 @@ function onEscape() {
 
       <p v-if="searchedTerms && !loading" class="text-xs text-muted">
         {{ results.length ? 'Not in the results?' : 'Still nothing?' }}
-        <UButton label="Add it by hand" color="neutral" variant="link" size="xs" class="p-0 align-baseline text-xs underline" @click="manualOpen = true" />
+        <UButton id="add-by-hand" label="Add it by hand" color="neutral" variant="link" size="xs" class="p-0 align-baseline text-xs underline" @click="manualOpen = true" />
       </p>
     </div>
     <SearchManualAddModal v-model:open="manualOpen" :initial-title="searchedTerms" />

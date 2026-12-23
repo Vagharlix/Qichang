@@ -38,7 +38,7 @@ const STATUS_LABELS = computed<Record<ImportStatus, string>>(() => ({
 const plan = computed(() => planImport(store.list, entries.value, { statuses: statuses.value, placement: placement.value }))
 const statusItems = computed(() => IMPORT_STATUSES
   .filter(status => plan.value.counts.byStatus[status] > 0)
-  .map(status => ({ value: status, label: `${STATUS_LABELS.value[status]} (${plan.value.counts.byStatus[status]})` })))
+  .map(status => ({ 'value': status, 'data-status': status, 'label': `${STATUS_LABELS.value[status]} (${plan.value.counts.byStatus[status]})` })))
 const foundCount = computed(() => plan.value.counts.total + uncovered.value.length)
 const missingWorks = computed(() => missing.value.map(entry => ({
   title: entry.title,
@@ -151,15 +151,15 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
           :disabled="phase === 'loading'"
         />
         <UFormField v-if="source === 'anilist'" label="AniList username" help="Only public lists can be read; no sign-in is needed.">
-          <UInput v-model="userName" :maxlength="40" autocomplete="off" placeholder="username" class="w-full" :disabled="phase === 'loading'" />
+          <UInput id="anilist-user" v-model="userName" :maxlength="40" autocomplete="off" placeholder="username" class="w-full" :disabled="phase === 'loading'" />
         </UFormField>
         <UFormField v-else label="Export file (.xml or .xml.gz)">
           <input
+            id="mal-file"
             type="file"
             accept=".xml,.gz,application/xml,text/xml,application/gzip"
             aria-label="Export file (.xml or .xml.gz)"
             class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-elevated file:px-3 file:py-1.5 file:text-sm"
-            data-testid="mal-file"
             :disabled="phase === 'loading'"
             @change="onFile"
           >
@@ -170,7 +170,7 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
           </template>
         </UFormField>
 
-        <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="error" />
+        <UAlert v-if="error" id="import-error" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="error" />
         <p v-if="phase === 'loading'" class="flex items-center gap-2 text-sm text-muted" role="status">
           <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
           <template v-if="progress.waiting">
@@ -188,31 +188,31 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
         </p>
       </form>
 
-      <div v-else class="space-y-4" data-testid="import-review">
+      <div v-else id="import-review" class="space-y-4">
         <div class="space-y-1 text-sm">
           <p>
-            Found <strong>{{ foundCount }}</strong> {{ foundCount === 1 ? 'work' : 'works' }} in {{ origin }}.
+            Found <strong id="import-found">{{ foundCount }}</strong> {{ foundCount === 1 ? 'work' : 'works' }} in {{ origin }}.
           </p>
-          <p v-if="plan.counts.otherCategory" class="text-muted">
+          <p v-if="plan.counts.otherCategory" class="text-muted" data-left-out="category">
             {{ otherCategoriesLine }}
           </p>
-          <p v-if="musicVideos.length" class="text-muted">
+          <p v-if="musicVideos.length" class="text-muted" data-left-out="music">
             {{ musicVideos.length === 1 ? '1 is a music video' : `${musicVideos.length} are music videos` }}, which tierlists leave out:
             <ImportWorkLinks :works="musicVideos" />.
           </p>
-          <p v-if="foreignComics.length" class="text-muted">
+          <p v-if="foreignComics.length" class="text-muted" data-left-out="region">
             {{ foreignComics.length === 1 ? '1 is a comic' : `${foreignComics.length} are comics` }} from outside East Asia, which tierlists leave out:
             <ImportWorkLinks :works="foreignComics" />.
           </p>
-          <p v-if="doujinshi.length" class="text-muted">
+          <p v-if="doujinshi.length" class="text-muted" data-left-out="doujinshi">
             {{ doujinshi.length === 1 ? '1 is a doujinshi' : `${doujinshi.length} are doujinshi` }}, which tierlists leave out:
             <ImportWorkLinks :works="doujinshi" />.
           </p>
-          <p v-if="missing.length" class="text-muted">
+          <p v-if="missing.length" class="text-muted" data-left-out="missing">
             {{ missing.length }} could not be found on {{ malSources }}:
             <ImportWorkLinks :works="missingWorks" />.
           </p>
-          <p v-if="plan.counts.alreadyInList" class="text-muted">
+          <p v-if="plan.counts.alreadyInList" class="text-muted" data-left-out="in-list">
             {{ plan.counts.alreadyInList }} already in this tierlist are skipped.
           </p>
         </div>
@@ -258,7 +258,7 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
               </tr>
             </tbody>
           </table>
-          <p v-if="plan.counts.unscored" class="text-muted">
+          <p v-if="plan.counts.unscored" id="import-unscored" class="text-muted">
             {{ plan.counts.unscored }} without a score go to Unranked.
           </p>
         </div>
@@ -280,6 +280,7 @@ const canLoad = computed(() => source.value === 'anilist' ? userName.value.trim(
         />
         <UButton
           v-else
+          id="import-confirm"
           :label="`Add ${plan.additions.length} ${plan.additions.length === 1 ? 'work' : 'works'}`"
           icon="i-lucide-plus"
           :disabled="!plan.additions.length"

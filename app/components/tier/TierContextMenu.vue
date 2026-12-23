@@ -20,9 +20,10 @@ const menuItems = computed<ContextMenuItem[][]>(() => {
     return [[{ label: 'Add tier', icon: 'i-lucide-plus', onSelect: () => store.addTier() }]]
   }
   const tierEntries: ContextMenuItem[] = store.list.tiers.map((tier, index) => ({
-    label: tier.label || '(unnamed)',
-    kbds: index < 9 ? [String(index + 1)] : undefined,
-    onSelect: () => store.moveItem(id, tier.id),
+    'label': tier.label || '(unnamed)',
+    'kbds': index < 9 ? [String(index + 1)] : undefined,
+    'data-move-to': tier.id,
+    'onSelect': () => store.moveItem(id, tier.id),
   }))
   return [
     [{ type: 'label', label: store.itemTitle(id) }],
@@ -31,7 +32,7 @@ const menuItems = computed<ContextMenuItem[][]>(() => {
       {
         label: 'Move to',
         icon: 'i-lucide-move',
-        children: [tierEntries, [{ label: 'Unranked', kbds: ['0'], onSelect: () => store.moveItem(id, null) }]],
+        children: [tierEntries, [{ 'label': 'Unranked', 'kbds': ['0'], 'data-move-to': 'unranked', 'onSelect': () => store.moveItem(id, null) }]],
       },
     ],
     [{ label: 'Remove', icon: 'i-lucide-trash-2', color: 'error', kbds: ['delete'], onSelect: () => store.removeItem(id) }],

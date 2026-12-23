@@ -74,16 +74,17 @@ function add() {
     <template #body>
       <form id="manual-add-form" class="space-y-4" @submit.prevent="add">
         <UFormField label="Title" required>
-          <UInput v-model="title" :maxlength="500" class="w-full" autofocus />
+          <UInput id="manual-title" v-model="title" :maxlength="500" class="w-full" autofocus />
         </UFormField>
         <UFormField label="Year" help="Optional.">
-          <UInputNumber v-model="year" :min="1800" :max="2200" :format-options="{ useGrouping: false }" placeholder="e.g. 2019" class="w-44" />
+          <UInputNumber id="manual-year" v-model="year" :min="1800" :max="2200" :format-options="{ useGrouping: false }" placeholder="e.g. 2019" class="w-44" />
         </UFormField>
         <UFormField label="Cover" help="Optional: an image from your computer. It stays in this tierlist and is never uploaded." :error="coverError || undefined">
           <div class="flex items-end gap-3">
-            <img v-if="coverUrl" :src="coverUrl" alt="Chosen cover" class="h-28 w-20 rounded-sm object-cover" data-testid="manual-cover">
+            <img v-if="coverUrl" id="manual-cover" :src="coverUrl" alt="Chosen cover" class="h-28 w-20 rounded-sm object-cover">
             <div class="flex flex-col gap-1.5">
               <input
+                id="manual-cover-file"
                 ref="file"
                 type="file"
                 accept="image/*"
@@ -95,7 +96,7 @@ function add() {
             </div>
           </div>
         </UFormField>
-        <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="error" />
+        <UAlert v-if="error" id="manual-error" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="error" />
       </form>
     </template>
     <template #footer>

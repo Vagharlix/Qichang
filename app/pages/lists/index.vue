@@ -125,8 +125,8 @@ const { isOverDropZone } = useDropZone(dropZone, {
           My tierlists
         </h1>
         <UButton label="Import file" icon="i-lucide-file-up" color="neutral" variant="outline" @click="fileInput?.click()" />
-        <UButton label="New tierlist" icon="i-lucide-plus" @click="newListOpen = true" />
-        <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" aria-label="Tierlist file" data-testid="import-json" @change="onFileChosen">
+        <UButton id="new-list" label="New tierlist" icon="i-lucide-plus" @click="newListOpen = true" />
+        <input id="import-json" ref="fileInput" type="file" accept=".json,application/json" class="hidden" aria-label="Tierlist file" @change="onFileChosen">
       </div>
       <p class="-mt-4 text-sm text-muted">
         Received a tierlist file (.json)? Open it with <strong class="font-medium">Import file</strong>, or drop it on this page.
@@ -154,7 +154,7 @@ const { isOverDropZone } = useDropZone(dropZone, {
         </p>
         <div class="flex flex-wrap justify-center gap-2">
           <UButton label="New tierlist" icon="i-lucide-plus" @click="newListOpen = true" />
-          <UButton label="Try the sample" icon="i-lucide-flask-conical" color="neutral" variant="outline" @click="createSample" />
+          <UButton id="try-sample" label="Try the sample" icon="i-lucide-flask-conical" color="neutral" variant="outline" @click="createSample" />
         </div>
       </div>
 
@@ -180,7 +180,7 @@ const { isOverDropZone } = useDropZone(dropZone, {
     <UModal :open="!!renaming" title="Rename" @update:open="value => !value && (renaming = null)">
       <template #body>
         <form id="rename-form" @submit.prevent="confirmRename">
-          <UInput v-model="renameValue" :maxlength="200" aria-label="Title" class="w-full" autofocus />
+          <UInput id="rename-title" v-model="renameValue" :maxlength="200" aria-label="Title" class="w-full" autofocus />
         </form>
       </template>
       <template #footer>
@@ -200,7 +200,7 @@ const { isOverDropZone } = useDropZone(dropZone, {
       <template #footer>
         <div class="flex w-full justify-end gap-2">
           <UButton label="Cancel" color="neutral" variant="ghost" @click="deleting = null" />
-          <UButton label="Delete" color="error" icon="i-lucide-trash-2" @click="confirmDelete" />
+          <UButton id="confirm-delete" label="Delete" color="error" icon="i-lucide-trash-2" @click="confirmDelete" />
         </div>
       </template>
     </UModal>
