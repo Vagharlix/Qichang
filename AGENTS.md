@@ -92,6 +92,12 @@ Do not claim a check that was not run. Report each command and its exact outcome
 - Prefer small fixes for demonstrated unnecessary work. Do not hide performance problems with arbitrary product caps or expand the task into speculative optimization.
 - Record the command or reproducible setup, compared revisions, input size, environment, repeated-sample results, and limitations in the pull request. Do not claim a speedup from a single noisy run.
 
+## Releases
+
+- The `release` skill holds the steps. Notes go in `docs/releases/X.Y.Z.md`: `### Added`, `### Changed`, `### Fixed`, one line per change from the user's point of view, without technical detail. Never edit the notes of a published version.
+- Merging the notes into `dev` publishes the version (tag `vX.Y.Z`): ask the owner first. Then check the release, the image, and that `main` is at the commit of the tag.
+- `main` moves only once the version is published, never for a pre-release or after a failed build. Never open a pull request from `dev` to `main`: its merge commit, absent from `dev`, would block the next moves.
+
 ## Reviewable pull requests
 
 Before opening the pull request:

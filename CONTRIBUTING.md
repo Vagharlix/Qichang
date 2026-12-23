@@ -57,11 +57,13 @@ E2E_LIVE=1 pnpm test:e2e -g "real image CDNs"   # against the real cover CDNs (n
 
 ## Releases
 
-1. Bump `version` in `package.json`.
-2. Write the notes of the new version in `.github/release-notes.md` (`### Added`, `### Changed`, `### Fixed`, one line per change).
-3. Merge into `dev`. The *Release* workflow builds the image, publishes it and creates the GitHub release `vX.Y.Z`. A version already released is skipped.
+The `release` skill (`.claude/skills/release/`) walks through these steps.
 
-The pipeline is described in [docs/architecture.md](docs/architecture.md#release-pipeline).
+1. Bump `version` in `package.json`.
+2. Rename `docs/releases/unreleased.md` to `docs/releases/<version>.md`, complete it (`### Added`, `### Changed`, `### Fixed`, one line per change) and start a new empty `unreleased.md`.
+3. Merge into `dev`. The *Release* workflow sees the new notes, builds and publishes the image, creates the GitHub release `v<version>`, then moves `main` to the released commit. A version already released is skipped.
+
+A pushed `v*` tag, or a manual run from the Actions tab, publishes the same way (a `-beta.N` version is a pre-release). The pipeline is described in [docs/architecture.md](docs/architecture.md#release-pipeline).
 
 ## README screenshots
 

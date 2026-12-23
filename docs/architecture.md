@@ -86,15 +86,15 @@ On every pull request and every push to `dev`, on `ubuntu-24.04`. Node comes fro
 - **`issue-template.yml`** closes a new issue whose template section is missing or empty, except the owner's and collaborators' (`.github/scripts/issue-template.mjs`); on a pull request that touches it, it runs its tests.
 - **Dependabot** (`.github/dependabot.yml`): monthly, grouped by ecosystem, into `dev`. Left out: Playwright (pinned to the Chromium of the cloud sessions) and the major versions of TypeScript, VueUse, h3 and the Node types, which follow another package.
 
-GitHub reads the issue template, the issue bot and `dependabot.yml` on the default branch.
-
 ## Release pipeline
 
-`release.yml` publishes a version when its notes are merged into `dev`: the image `ghcr.io/vagharlix/tiermaker` for amd64 and arm64 (`X.Y.Z`, `X.Y`, `latest`), then a GitHub release tagged `vX.Y.Z` whose text is the notes followed by `.github/release-install.md`. The version comes from `package.json`; nothing happens when its tag already exists.
-
-- A pushed `v*` tag, or *Run workflow* with a tag, publishes the same way. A `-beta.N` version is a pre-release without the `latest` tag.
-- Only the runtime stage runs under arm64 emulation: the Nuxt build is plain JavaScript and is built once.
-- On the 3rd of each month, the image of the last stable version is rebuilt on an up-to-date Node and Debian, under the same tags.
+- **Notes**: `docs/releases/X.Y.Z.md`, one file per published version; `unreleased.md` collects the changes merged since the last one. Sections `### Added`, `### Changed`, `### Fixed`, one line per change from the user's point of view, no title. On GitHub, `.github/release-install.md` (how to run the image) follows them after `---`.
+- **Triggers** (`release.yml`): a push to `dev` that adds or changes `docs/releases/X.Y.Z.md` (version = `package.json`; nothing if its tag exists, so bump the version with the notes); a pushed `vX.Y.Z` tag; or Actions → *Run workflow* with a tag (`-beta.N` = pre-release; no tag = build only). A version without its notes file fails before anything is built. A pull request that changes the workflow or the `Dockerfile` builds everything and publishes nothing.
+- **Published**: the image `ghcr.io/vagharlix/tiermaker` for amd64 and arm64 (`X.Y.Z`, plus `X.Y` and `latest` except for a pre-release), then the GitHub release `vX.Y.Z`.
+- **Branches** ([decision 0017](decisions/0017-main-holds-published-versions.md)): `dev` receives every pull request; `main` always holds the code of the last published version. Once the release is published (not a pre-release), the job *Move main to the released commit* fast-forwards `main` through the API (`force=false`: a diverged `main` makes the job fail instead of being rewritten). A failed build or publication leaves `main` where it was; the job can be run again alone.
+- **`main` as GitHub's default branch**: the displayed README, the issue template, the issue bot, `dependabot.yml` and the monthly schedule are read from it, so their changes take effect at the next release. *Run workflow* also proposes it: choose the branch. `Closes #N` in a pull request into `dev` does not close the issue at the merge: close it by hand. Dependabot's version updates target `dev`, but its security updates always target the default branch: redo them on a branch from `dev`.
+- **Monthly rebuild**: on the 3rd, the image of the last stable version is rebuilt without cache on an up-to-date Node and Debian, under the same tags, without a new GitHub release.
+- **Build**: only the runtime stage runs under arm64 emulation; the Nuxt build is plain JavaScript and is built once. The workflow reads the build cache without writing it: the `docker` job of `checks.yml` writes it on the same commit, and two writers at once make the build fail.
 
 ## Cloud sessions
 
