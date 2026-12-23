@@ -77,12 +77,16 @@ The picture is drawn on a 2D canvas (`app/utils/exportImage.ts`), 8 covers loadi
 
 ## Continuous integration
 
-On every pull request and every push to `dev`:
+On every pull request and every push to `dev`, on `ubuntu-24.04`. Node comes from `.node-version`, pnpm from `packageManager`. Every action is pinned to a commit SHA with its version in a comment, checkouts keep no credentials (`persist-credentials: false`), and each workflow reads only (`contents: read`) except the jobs that publish and the one that closes issues.
 
-- **`checks.yml`, job `checks`**: ESLint, typecheck (app, server and tests), unit tests, production build.
-- **`checks.yml`, job `docker`**: builds the amd64 image, publishes nothing.
-- **`e2e.yml`**: the Playwright suite against the production build. The report and traces are uploaded on failure.
-- **SonarQube Cloud** analyses every pull request automatically (check *SonarCloud Code Analysis*).
+- **`checks.yml`, job `checks`**: ESLint, typecheck (site, server and tests), unit tests.
+- **`checks.yml`, job `docker`**: builds the amd64 image, hence the production build; publishes nothing.
+- **`e2e.yml`**: production build, then the Playwright suite against it. The report and the traces are uploaded on failure.
+- **SonarQube Cloud** analyses every pull request automatically (check *SonarCloud Code Analysis*, settings in `.sonarcloud.properties`).
+- **`issue-template.yml`** closes a new issue whose template section is missing or empty, except the owner's and collaborators' (`.github/scripts/issue-template.mjs`); on a pull request that touches it, it runs its tests.
+- **Dependabot** (`.github/dependabot.yml`): monthly, grouped by ecosystem, into `dev`. Left out: Playwright (pinned to the Chromium of the cloud sessions) and the major versions of TypeScript, VueUse and the Node types, which follow another package.
+
+GitHub reads the issue template, the issue bot and `dependabot.yml` on the default branch.
 
 ## Release pipeline
 

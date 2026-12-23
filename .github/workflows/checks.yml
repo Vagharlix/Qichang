@@ -1,11 +1,12 @@
 name: Checks
 
-# Vérifications rapides : lint (ESLint), typecheck (app, serveur et tests), tests
-# unitaires Vitest et build de production ; en parallèle, construction de l'image
-# Docker (rien n'est publié, cf. release.yml). Sur push main / dev et sur toute PR.
+# Vérifications rapides, sur chaque PR et chaque push sur dev :
+# - checks : lint (ESLint), typecheck (site, serveur et tests), tests unitaires Vitest ;
+# - docker : construction de l'image (rien n'est publié, cf. release.yml), donc du
+#   build de production ; e2e.yml le construit aussi pour le tester.
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
 
 permissions:
@@ -22,16 +23,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
-      # Version de pnpm lue dans package.json (champ packageManager).
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Node 22
-        uses: actions/setup-node@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          persist-credentials: false
+
+      # version de pnpm lue dans package.json (champ packageManager)
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
           cache: pnpm
 
       - name: Install deps
@@ -46,23 +49,22 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      - name: Build
-        run: pnpm build
-
   docker:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      # Image amd64 seule ici (la release construit aussi arm64) ; cache GitHub Actions.
+      # image amd64 seule ici (la release construit aussi arm64) ; cache GitHub Actions
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: false

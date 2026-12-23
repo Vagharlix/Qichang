@@ -1,0 +1,38 @@
+# Mises à jour des dépendances : une fois par mois, regroupées par écosystème ;
+# une version majeure d'un paquet npm arrive seule.
+# L'image de base (node:22-bookworm-slim) n'est pas suivie ici : la reconstruction
+# mensuelle (release.yml) prend déjà ses correctifs.
+# Les PR visent dev : main ne contient que des versions publiées.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    ignore:
+      # figé sur la version du Chromium préinstallé des sessions cloud
+      - dependency-name: '@playwright/test'
+      # TypeScript 7 n'est pas encore pris en charge par vue-tsc
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # chargé par Nuxt UI : sa version majeure suit celle qu'il demande
+      # (sinon deux copies dans le site), à monter avec @nuxt/ui
+      - dependency-name: '@vueuse/*'
+        update-types: ['version-update:semver-major']
+      # les types suivent la version de Node (.node-version)
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      npm-minor:
+        update-types: [minor, patch]

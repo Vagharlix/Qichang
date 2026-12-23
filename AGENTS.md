@@ -99,7 +99,7 @@ Before opening the pull request:
 - Perform a simplification pass over the complete diff (`/simplify`). Look for code that can be removed or replaced by existing helpers, composables and Nuxt UI components; do not force reuse across genuinely different boundaries. Summarize the result in the pull request.
 - Self-review `git diff --check` and the complete branch diff against its base, and run `/code-review` for bugs.
 - Remove accidental generated files, debug logging, and unrelated edits.
-- Use a clear conventional title and a body that gives the problem, the chosen behavior, the important implementation details, and the validation performed.
+- Use a clear conventional title and a body following `.github/PULL_REQUEST_TEMPLATE.md`: the problem, the chosen behavior, the important implementation details, and the validation performed.
 - Include screenshots for visible UI changes and call out intentional generated updates (README screenshots, lockfile).
 
 Before merging a pull request:

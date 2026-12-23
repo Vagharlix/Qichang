@@ -14,7 +14,7 @@ description: Turn a list of ideas, feedback or review notes into separate TierMa
 
 ## 2. Write each issue
 
-Four sections, in English:
+The four sections of `.github/ISSUE_TEMPLATE/issue.md`, in English:
 
 - **What is your problem?** The situation on the site, concretely.
 - **Debug log** The version, browser and list category when known; otherwise "Not applicable (feature request)".
