@@ -1,17 +1,18 @@
 /**
- * Browser storage (IndexedDB through Dexie). There are no accounts: a visitor's lists live
- * only in their browser, so export (JSON) is the way to back them up or move them.
+ * Stockage du navigateur (IndexedDB, avec Dexie). Il n'y a pas de compte : les listes d'un visiteur
+ * n'existent que dans son navigateur, donc l'export (JSON) est la façon de les sauvegarder ou de
+ * les déplacer.
  */
 import Dexie, { type EntityTable } from 'dexie'
 import type { MediaDetails } from '#shared/types/search'
 import type { TierList } from '#shared/types/tierlist'
 
-/** Cached work details (summary…) fetched for the preview panel. */
+/** Fiches d'œuvres (résumé…) gardées après leur affichage dans l'aperçu. */
 export interface StoredDetails {
   /** `${provider}:${id}` */
   key: string
   details: MediaDetails
-  /** Epoch milliseconds */
+  /** Millisecondes depuis 1970 */
   fetchedAt: number
 }
 
@@ -30,18 +31,18 @@ export class TierMakerDb extends Dexie {
 
 let instance: TierMakerDb | undefined
 
-/** The app's database, opened lazily (client side only). */
+/** La base du site, ouverte à la première utilisation (navigateur seulement). */
 export function useDb(): TierMakerDb {
   instance ??= new TierMakerDb()
   return instance
 }
 
-/** Plain copy of a (possibly reactive) list, as IndexedDB cannot store Vue proxies. */
+/** Copie simple d'une liste (parfois réactive) : IndexedDB ne sait pas enregistrer les proxys de Vue. */
 export function plainList(list: TierList): TierList {
   return JSON.parse(JSON.stringify(list)) as TierList
 }
 
-/** Ask the browser not to evict our data under storage pressure. Best effort, silent. */
+/** Demande au navigateur de ne pas effacer nos données quand la place manque. Sans garantie ni message. */
 export async function requestPersistentStorage(): Promise<boolean> {
   try {
     if (!navigator.storage?.persist) return false

@@ -4,7 +4,7 @@ import { kitsuCategory, kitsuCrossRefs, kitsuToResult, kitsuUncoveredReason, typ
 import { exactTitleMatch } from '../../app/utils/search/merge'
 import type { SearchResult } from '../../shared/types/search'
 
-// Shapes as Kitsu serves them (JSON:API), reduced to the fields we ask for.
+// Réponses telles que Kitsu les sert (JSON:API), réduites aux champs demandés.
 function kitsu(type: 'anime' | 'manga', subtype: string, attributes: Partial<KitsuMedia['attributes']> = {}, mappings: string[] = []): KitsuMedia {
   return {
     id: '11185',

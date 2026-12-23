@@ -85,7 +85,7 @@ describe('scoreBands', () => {
   const list = createTierList('novel')
 
   it('splits the score range of the user between the tiers', () => {
-    // MyAnimeList scores 5 to 10 on six tiers: one score per tier.
+    // Notes MyAnimeList de 5 à 10 sur six tiers : une note par tier.
     expect(scoreBands(list.tiers, [50, 60, 70, 80, 90, 100]).map(band => [band.label, band.min, band.max])).toEqual([
       ['S', 93, 100], ['A', 84, 92], ['B', 76, 83], ['C', 67, 75], ['D', 59, 66], ['F', 50, 58],
     ])
@@ -144,7 +144,7 @@ describe('resolveMalEntries', () => {
   const anime = (idMal: number, format: string) => ({
     id: idMal + 1000, idMal, type: 'ANIME', format, countryOfOrigin: 'JP', title: { romaji: `Work ${idMal}` }, coverImage: {},
   })
-  /** Kitsu's answer to a mappings lookup: each MAL id with the work it points to. */
+  /** La réponse de Kitsu aux correspondances : chaque identifiant MAL avec l'œuvre vers laquelle il pointe. */
   const kitsuMappings = (kind: 'anime' | 'manga', works: { malId: string, id: string, subtype: string, title: string }[]) => ({
     data: works.map(work => ({
       id: `m${work.id}`, type: 'mappings',

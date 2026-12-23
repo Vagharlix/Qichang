@@ -17,8 +17,8 @@ function decodeEntities(text: string): string {
 }
 
 /**
- * Turn a source description (HTML from AniList and MangaUpdates, Markdown from RanobeDB, some
- * BBCode) into plain text. The result is rendered as text, never as HTML.
+ * Transforme la description d'une source (HTML d'AniList et de MangaUpdates, Markdown de RanobeDB,
+ * un peu de BBCode) en texte simple. Le résultat est affiché comme du texte, jamais comme du HTML.
  */
 export function plainText(input: string | null | undefined, maxLength = 5000): string {
   if (!input) return ''
@@ -28,7 +28,7 @@ export function plainText(input: string | null | undefined, maxLength = 5000): s
     .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
     .replace(/<[^<>]*>/g, '')
     .replace(/\[(\/?)(b|i|u|s|url|spoiler|quote|center)(=[^\]]*)?\]/gi, '')
-    // Markdown links and emphasis: keep the text.
+    // Liens et mises en forme Markdown : garder le texte.
     .replace(MARKDOWN_LINK, '$1')
     .replace(/(\*\*|__|~~)(.+?)\1/g, '$2')
     .replace(/(^|\W)[*_](\S(?:.*?\S)?)[*_](?=\W|$)/g, '$1$2')
@@ -56,22 +56,23 @@ export function workFacts(status: string | undefined, counts: { episodes?: numbe
 }
 
 /**
- * Comparable form of a title: Unicode-normalised, lower case, without accents, punctuation,
- * spaces or a trailing "(Novel)" marker, so "Re:ZERO" and "re zero" compare equal.
+ * Forme comparable d'un titre : Unicode normalisé, en minuscules, sans accents, ponctuation,
+ * espaces ni « (Novel) » final, pour que « Re:ZERO » et « re zero » soient égaux.
  */
 export function normalizeTitle(title: string): string {
   return title
     .normalize('NFKC')
     .toLowerCase()
     .replace(/\((?:light |web )?novel\)|\((?:manga|manhwa|manhua|webtoon|comic)\)/g, '')
-    // Accents off Latin letters only: Japanese voicing marks (ご, が) are part of the word.
+    // Accents retirés des lettres latines seulement : les marques japonaises (ご, が) font partie du
+    // mot.
     .normalize('NFKD')
     .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
     .normalize('NFC')
     .replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-/** "Lord of Mysteries (Novel)" → "Lord of Mysteries" (MangaUpdates suffixes adaptations). */
+/** « Lord of Mysteries (Novel) » → « Lord of Mysteries » (MangaUpdates ajoute un suffixe aux adaptations). */
 export function stripFormatSuffix(title: string): string {
   return title.trimEnd().replace(/\((?:Light |Web )?Novel\)$/i, '').trim() || title
 }

@@ -1,13 +1,14 @@
 /**
- * MyAnimeList list exports (Profile → Export lists): XML, usually gzipped. The format is flat
- * and stable, so it is read with regular expressions (also usable outside the browser, in tests).
+ * Exports de liste de MyAnimeList (Profile → Export lists) : du XML, souvent compressé. Le format
+ * est plat et stable, donc lu avec des expressions régulières (qui marchent aussi hors du
+ * navigateur, dans les tests).
  */
 import { normalizeStatus, type ImportStatus } from './plan'
 
 export interface MalEntry {
   malId: string
   title: string
-  /** 0-10, 0 = not scored */
+  /** 0 à 10, 0 = pas de note */
   score: number
   status: ImportStatus | null
 }
@@ -57,7 +58,7 @@ export function parseMalExport(xml: string): MalExport {
   return { kind, entries }
 }
 
-/** Text of an export file, gunzipped when needed (MyAnimeList serves `.xml.gz`). */
+/** Texte d'un fichier d'export, décompressé au besoin (MyAnimeList sert du `.xml.gz`). */
 export async function readMalFile(file: File): Promise<string> {
   if (file.size > MAX_EXPORT_BYTES) throw new Error('This file is too large for a list export.')
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer())

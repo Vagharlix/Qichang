@@ -1,6 +1,7 @@
 /**
- * Per-visitor limits on our API routes (cf. server/utils/rateLimit.ts). Pages are not limited, nor
- * covers already in the cache: /api/img counts only the covers it must fetch from a CDN.
+ * Limites par visiteur sur nos routes d'API (cf. server/utils/rateLimit.ts). Les pages ne sont pas
+ * limitées, ni les couvertures déjà en cache : /api/img ne compte que celles qu'elle doit
+ * télécharger.
  */
 export default defineEventHandler((event) => {
   const path = event.path

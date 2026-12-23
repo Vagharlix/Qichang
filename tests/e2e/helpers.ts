@@ -2,7 +2,7 @@ import { deflateSync, crc32 } from 'node:zlib'
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Category } from '../../shared/types/tierlist'
 
-/** Minimal RGB PNG of a single colour, so tests never download real covers. */
+/** PNG RVB minimal d'une seule couleur : les tests ne téléchargent jamais de vraies couvertures. */
 export function solidPng(width: number, height: number, [r, g, b]: [number, number, number]): Buffer {
   const chunk = (type: string, data: Buffer) => {
     const length = Buffer.alloc(4)
@@ -15,7 +15,7 @@ export function solidPng(width: number, height: number, [r, g, b]: [number, numb
   const header = Buffer.alloc(13)
   header.writeUInt32BE(width, 0)
   header.writeUInt32BE(height, 4)
-  header.set([8, 2, 0, 0, 0], 8) // 8-bit, truecolour
+  header.set([8, 2, 0, 0, 0], 8) // 8 bits, couleurs vraies
   const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => [r, g, b]).flat())])
   const pixels = Buffer.concat(Array.from({ length: height }, () => row))
   return Buffer.concat([
@@ -29,9 +29,9 @@ export function solidPng(width: number, height: number, [r, g, b]: [number, numb
 export const COVER_RGB: [number, number, number] = [200, 30, 90]
 
 /**
- * Serve every cover (direct CDNs and the /api/img proxy) from memory. Like the AniList CDN,
- * the CORS header is only sent when the request carries an Origin (`crossorigin` images).
- * URLs containing one of `failing` answer 404 instead.
+ * Sert toutes les couvertures (CDN directs et route /api/img) depuis la mémoire. Comme sur le CDN
+ * d'AniList, l'en-tête CORS n'est envoyé que si la requête porte un Origin (images `crossorigin`).
+ * Les adresses qui contiennent un des `failing` répondent 404.
  */
 export async function routeCovers(page: Page, failing: string[] = []) {
   const body = solidPng(46, 65, COVER_RGB)
@@ -56,11 +56,11 @@ export async function routeCovers(page: Page, failing: string[] = []) {
   for (const pattern of ['https://s4.anilist.co/**', 'https://images.ranobedb.org/**', 'https://cdn.mangaupdates.com/**', '**/api/img?**']) {
     await page.route(pattern, handler)
   }
-  // Kitsu knows nothing unless a test says otherwise: no test reaches the real API.
+  // Kitsu ne connaît rien, sauf si un test dit le contraire : aucun test n'atteint la vraie API.
   await page.route('https://kitsu.app/**', route => route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { data: [], included: [] } }))
 }
 
-/** Create the sample list from the empty library and open it. */
+/** Crée la liste d'exemple depuis la bibliothèque vide et l'ouvre. */
 export async function openSample(page: Page) {
   await page.goto('/lists')
   await page.locator('#try-sample').click()
@@ -78,7 +78,7 @@ export async function newList(page: Page, category: Category, title = '') {
   await expect(page).toHaveURL(/\/lists\/[\w-]+$/)
 }
 
-/** Wait until the autosave has written the latest change to IndexedDB. */
+/** Attend que l'enregistrement automatique ait écrit le dernier changement dans IndexedDB. */
 export async function waitForSave(page: Page) {
   await expect(page.locator('#save-state')).toHaveAttribute('data-state', 'saved')
 }
@@ -96,8 +96,8 @@ export async function itemIds(container: Locator): Promise<string[]> {
 }
 
 /**
- * Drag with the mouse in small steps. SortableJS (fallback mode) samples the pointer every
- * 50 ms, so an instant jump would be missed.
+ * Glisse à la souris par petits pas. SortableJS (mode de repli) lit la position du pointeur toutes
+ * les 50 ms : un saut instantané lui échapperait.
  */
 export async function dragWithMouse(page: Page, source: Locator, target: Locator, { x = 30, y = 40 } = {}) {
   const from = (await source.boundingBox())!

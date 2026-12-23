@@ -5,7 +5,7 @@ export interface TierPreset {
   color: string
 }
 
-/** The classic tier colours, top to bottom. */
+/** Les couleurs habituelles des tiers, de haut en bas. */
 export const DEFAULT_TIERS: readonly TierPreset[] = [
   { label: 'S', color: '#ff7f7f' },
   { label: 'A', color: '#ffbf7f' },
@@ -15,13 +15,13 @@ export const DEFAULT_TIERS: readonly TierPreset[] = [
   { label: 'F', color: '#7fbfff' },
 ]
 
-/** Colours offered in the tier editor, in addition to a free colour input. */
+/** Couleurs proposées dans l'éditeur de tier, en plus du choix libre. */
 export const TIER_PALETTE: readonly string[] = [
   '#ff7f7f', '#ffbf7f', '#ffdf7f', '#ffff7f', '#bfff7f', '#7fff7f',
   '#7fffff', '#7fbfff', '#7f7fff', '#ff7fff', '#bf7fbf', '#cfcfcf',
 ]
 
-/** Cover size in CSS pixels; covers are roughly 2:3. Also used by the PNG export. */
+/** Taille des couvertures en pixels CSS, au format 2:3 environ. Sert aussi à l'export en image. */
 export const ITEM_SIZES: Record<ItemSize, { width: number, height: number }> = {
   small: { width: 60, height: 85 },
   medium: { width: 80, height: 114 },
@@ -41,13 +41,13 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   novel: 'Light novel / Web novel',
 }
 
-/** Next colour for a newly added tier: continue the palette after the last tier's colour. */
+/** Couleur d'un nouveau tier : la suite de la palette après celle du dernier tier. */
 export function nextTierColor(lastColor: string | undefined): string {
   const index = lastColor ? TIER_PALETTE.indexOf(lastColor.toLowerCase()) : -1
   return TIER_PALETTE[(index + 1) % TIER_PALETTE.length]!
 }
 
-/** Black or white, whichever reads better on the given #RRGGBB background. */
+/** Noir ou blanc, selon ce qui se lit le mieux sur le fond #RRGGBB donné. */
 export function readableTextColor(background: string): '#000000' | '#ffffff' {
   const match = /^#?([0-9a-f]{6})$/i.exec(background)
   if (!match) return '#000000'
@@ -57,6 +57,6 @@ export function readableTextColor(background: string): '#000000' | '#ffffff' {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   }
   const luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
-  // Contrast against black vs against white.
+  // Contraste avec le noir, comparé au contraste avec le blanc.
   return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
 }

@@ -17,7 +17,7 @@ interface FetchedImage {
   contentType: string
 }
 
-/** Concurrent requests for the same image share one upstream fetch. */
+/** Les requêtes simultanées pour la même image partagent un seul téléchargement. */
 const inFlight = new Map<string, Promise<FetchedImage>>()
 
 async function fetchUpstream(url: string): Promise<FetchedImage> {
@@ -25,7 +25,7 @@ async function fetchUpstream(url: string): Promise<FetchedImage> {
   try {
     response = await fetch(url, {
       headers: { 'User-Agent': 'TierMaker/0.1 (image proxy)' },
-      // A redirect could lead outside the allowlist.
+      // Une redirection pourrait mener hors des hôtes acceptés.
       redirect: 'error',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     })
@@ -52,7 +52,10 @@ async function fetchUpstream(url: string): Promise<FetchedImage> {
   return { body, contentType }
 }
 
-/** Fetch an image and keep it on disk. A failed write (disk full…) does not fail the request. */
+/**
+ * Télécharge une image et la garde sur le disque. Une écriture ratée (disque plein…) ne fait pas
+ * échouer la requête.
+ */
 async function fetchAndStore(url: string, key: string): Promise<FetchedImage> {
   const image = await fetchUpstream(url)
   try {
@@ -93,7 +96,8 @@ export default defineEventHandler(async (event) => {
   if (!image) {
     let pending = inFlight.get(key)
     if (!pending) {
-      // Only requests that make us call a CDN count here: cached covers are cheap to serve.
+      // Seules comptent les requêtes qui nous font appeler un CDN : une couverture en cache coûte
+      // peu.
       limitRate(event, 'imageFetch')
       pending = fetchAndStore(url, key).finally(() => inFlight.delete(key))
       inFlight.set(key, pending)

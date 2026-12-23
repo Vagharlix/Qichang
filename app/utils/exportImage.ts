@@ -1,7 +1,8 @@
 /**
- * Image export (PNG or JPEG) drawn by hand on a 2D canvas. Libraries that screenshot the DOM
- * (html2canvas, html-to-image) choke on cross-origin images and web fonts; drawing ourselves keeps
- * the output predictable and lets us check every image is CORS-clean before it reaches the canvas.
+ * Export en image (PNG ou JPEG), dessinée sur un canvas 2D. Les bibliothèques qui capturent le DOM
+ * (html2canvas, html-to-image) butent sur les images d'autres sites et sur les polices ; dessiner
+ * nous-mêmes donne un résultat prévisible et permet de vérifier que chaque image a ses en-têtes
+ * CORS avant de la poser sur le canvas.
  */
 import type { TierItem, TierList } from '#shared/types/tierlist'
 import { coverSrc, isCanvasSafe } from '#shared/utils/images'
@@ -10,19 +11,19 @@ import { ITEM_SIZES, readableTextColor } from './tierPresets'
 import { displayTitle } from './tierlistOps'
 
 export type ImageFormat = 'png' | 'jpeg'
-/** `auto`: PNG, unless it would be heavier than `AUTO_PNG_MAX_BYTES` (big lists): then JPEG. */
+/** `auto` : PNG, sauf s'il pèse plus que `AUTO_PNG_MAX_BYTES` (grandes listes) : alors JPEG. */
 export type ExportFormat = ImageFormat | 'auto'
 
 export interface ImageExportOptions {
   format?: ExportFormat
-  /** Device pixels per CSS pixel. Lowered automatically for very tall lists. */
+  /** Pixels de l'image par pixel CSS. Baissé automatiquement pour les listes très hautes. */
   scale?: number
-  /** Covers per line. Default: the longest tier's length, between 5 and 10. */
+  /** Couvertures par ligne. Par défaut : la longueur du plus long tier, entre 5 et 10. */
   itemsPerRow?: number
   includeUnranked?: boolean
-  /** Called each time a cover is loaded (or given up on). */
+  /** Appelé à chaque couverture chargée (ou abandonnée). */
   onProgress?: (loaded: number, total: number) => void
-  /** Injected in tests; defaults to loading the cover through `coverSrc` with CORS. */
+  /** Remplacé dans les tests ; par défaut, charge la couverture par `coverSrc` avec CORS. */
   loadImage?: (coverUrl: string) => Promise<CanvasImageSource | null>
 }
 
@@ -31,23 +32,23 @@ export interface ImageExportResult {
   format: ImageFormat
   width: number
   height: number
-  /** Covers drawn as a placeholder because they could not be loaded. */
+  /** Couvertures dessinées comme une case colorée, faute d'avoir pu être chargées. */
   missingCovers: number
-  /** Set when `auto` chose JPEG: the size the PNG would have had. */
+  /** Présent quand `auto` a choisi le JPEG : la taille qu'aurait eue le PNG. */
   pngBytes?: number
 }
 
 /**
- * Covers are photos: a PNG keeps every pixel but weighs about 5 times more than a JPEG of the
- * same image (1,000 covers: 44 MB against 8 MB). Above this size, `auto` saves the JPEG, which
- * also fits the upload limits of chat apps (Discord: 10 MB).
+ * Les couvertures sont des photos : un PNG garde chaque pixel mais pèse environ 5 fois plus qu'un
+ * JPEG de la même image (1 000 couvertures : 44 Mo contre 8 Mo). Au-delà de cette taille, `auto`
+ * enregistre le JPEG, qui passe aussi sous la limite des messageries (Discord : 10 Mo).
  */
 export const AUTO_PNG_MAX_BYTES = 8 * 1024 * 1024
-/** High enough that tier labels and titles stay sharp. */
+/** Assez haute pour que les noms des tiers et les titres restent nets. */
 export const JPEG_QUALITY = 0.9
 export const FILE_EXTENSIONS: Record<ImageFormat, string> = { png: 'png', jpeg: 'jpg' }
 
-/** Encodes the canvas in the asked format; `auto` tries PNG first (fast: about 1 s at most). */
+/** Encode le canvas au format demandé ; `auto` essaie d'abord le PNG (rapide : 1 s environ au plus). */
 export async function encodeExport(
   encode: (type: string, quality?: number) => Promise<Blob>,
   format: ExportFormat,
@@ -93,7 +94,7 @@ export interface ExportLayout {
   credits: string
 }
 
-/** Geometry of the image in CSS pixels; pure, so it is unit tested. */
+/** Géométrie de l'image en pixels CSS ; pure, donc testée unitairement. */
 export function computeExportLayout(list: TierList, options: Pick<ImageExportOptions, 'itemsPerRow' | 'includeUnranked'> = {}): ExportLayout {
   const { width: itemWidth, height: itemHeight } = ITEM_SIZES[list.settings.itemSize]
   const resolve = (ids: string[]) => ids.map(id => list.items[id]).filter((item): item is TierItem => !!item)
@@ -132,7 +133,10 @@ export function computeExportLayout(list: TierList, options: Pick<ImageExportOpt
   }
 }
 
-/** Split text into at most `maxLines` lines that fit `maxWidth`, breaking words without spaces (CJK). */
+/**
+ * Coupe un texte en `maxLines` lignes au plus, larges de `maxWidth`, en coupant les mots sans
+ * espaces (CJC).
+ */
 export function wrapText(measure: (text: string) => number, text: string, maxWidth: number, maxLines: number): string[] {
   const lines: string[] = []
   let current = ''
@@ -147,7 +151,7 @@ export function wrapText(measure: (text: string) => number, text: string, maxWid
     }
     if (current.trim()) push(current)
     current = /^\s+$/.test(token) ? '' : token
-    // A single token wider than the line: break it character by character.
+    // Un seul mot plus large que la ligne : le couper caractère par caractère.
     while (measure(current) > maxWidth && current.length > 1) {
       let cut = current.length - 1
       while (cut > 1 && measure(current.slice(0, cut)) > maxWidth) cut--
@@ -166,7 +170,7 @@ export function wrapText(measure: (text: string) => number, text: string, maxWid
 }
 
 function loadCover(coverUrl: string): Promise<HTMLImageElement | null> {
-  // An image without CORS headers would taint the canvas and make toBlob() throw.
+  // Une image sans en-têtes CORS contaminerait le canvas et ferait échouer toBlob().
   if (!isCanvasSafe(coverUrl)) return Promise.resolve(null)
   return new Promise((resolve) => {
     const image = new Image()
@@ -206,7 +210,7 @@ function imageSize(image: CanvasImageSource): { width: number, height: number } 
   return { width: Number(width), height: Number(height) }
 }
 
-/** Draw `image` like CSS `object-fit: cover`. */
+/** Dessine `image` comme `object-fit: cover` en CSS. */
 function drawCover(ctx: CanvasRenderingContext2D, image: CanvasImageSource, x: number, y: number, w: number, h: number) {
   const size = imageSize(image)
   if (!size.width || !size.height) return
@@ -239,7 +243,8 @@ export async function exportTierListImage(list: TierList, options: ImageExportOp
   const load = options.loadImage ?? loadCover
   let loaded = 0
   options.onProgress?.(0, allItems.length)
-  // Loading 16 at a time instead of 8 changed nothing for 1,000 covers: the download is the limit.
+  // En charger 16 à la fois au lieu de 8 n'a rien changé pour 1 000 couvertures : la limite est le
+  // téléchargement.
   const images = await mapWithConcurrency(allItems, 8, async (item) => {
     const image = await load(item.media.coverUrl).catch(() => null)
     options.onProgress?.(++loaded, allItems.length)
@@ -318,8 +323,8 @@ export async function exportTierListImage(list: TierList, options: ImageExportOp
   ctx.textAlign = 'right'
   ctx.fillText(layout.credits, layout.width - PADDING, footerY)
 
-  // The background is opaque, so JPEG loses nothing there. toBlob() throws a SecurityError if a
-  // cross-origin image slipped through without CORS.
+  // Le fond est opaque, donc le JPEG n'y perd rien. toBlob() lève une SecurityError si une image
+  // d'un autre site est passée sans CORS.
   const encoded = await encodeExport((type, quality) => canvasToBlob(canvas, type, quality), options.format ?? 'auto')
   return { ...encoded, width: canvas.width, height: canvas.height, missingCovers }
 }

@@ -1,23 +1,29 @@
 import type { ExternalRef, MediaSummary } from './tierlist'
 
-/** A search hit: a work as described by one source (possibly merged with others). */
+/** Un résultat de recherche : une œuvre décrite par une source (parfois fusionnée avec d'autres). */
 export interface SearchResult extends MediaSummary {
-  /** Other titles (synonyms, translations), only used to recognise the same work across sources. */
+  /**
+   * Autres titres (synonymes, traductions), qui servent seulement à reconnaître la même œuvre d'une
+   * source à l'autre.
+   */
   altTitles: string[]
-  /** Present when the source sends them with the hit (AniList, MangaUpdates), saving a request. */
+  /** Présente quand la source l'envoie avec le résultat (AniList, MangaUpdates), ce qui évite une requête. */
   details?: MediaDetails
 }
 
 /** Pourquoi aucune tierlist ne prend une œuvre : clip musical, BD hors d'Asie de l'Est, doujinshi. */
 export type UncoveredReason = 'music' | 'region' | 'doujinshi'
 
-/** What the preview panel shows beyond the summary. */
+/** Ce que l'aperçu montre en plus de l'essentiel. */
 export interface MediaDetails {
-  /** Plain text, paragraphs separated by blank lines. */
+  /** Texte simple, paragraphes séparés par une ligne vide. */
   description?: string
   genres: string[]
-  /** Ids of the same work on other sources (RanobeDB knows AniList and MAL ids, AniList knows MAL ids). */
+  /**
+   * Identifiants de la même œuvre chez d'autres sources (RanobeDB connaît ceux d'AniList et de MAL,
+   * AniList ceux de MAL).
+   */
   crossRefs: ExternalRef[]
-  /** Short facts such as "16 volumes" or "Ongoing". */
+  /** Faits courts, comme « 16 volumes » ou « Ongoing ». */
   facts: string[]
 }

@@ -1,6 +1,6 @@
 import { CACHE_MAX_AGE_SECONDS } from './imageProxy'
 
-/** One cached image: its storage key without extension, its size in bytes, when it was written. */
+/** Une image en cache : sa clé sans extension, sa taille en octets, sa date d'écriture. */
 export interface CachedImageFile {
   key: string
   size: number
@@ -11,9 +11,9 @@ const DEFAULT_IMAGE_CACHE_MAX_MB = 1024
 const SWEEP_EVERY_MS = 60 * 60 * 1000
 
 /**
- * PURE. Cached images to delete, oldest first: those older than `maxAgeMs`, then, when the total
- * goes over `maxBytes`, as many as needed to bring it back under 80 % of it (so a full cache is not
- * swept again after every new image).
+ * Fonction pure. Images du cache à supprimer, les plus anciennes d'abord : celles de plus de
+ * `maxAgeMs`, puis, quand le total dépasse `maxBytes`, autant qu'il faut pour redescendre sous 80 %
+ * (un cache plein n'est pas nettoyé de nouveau à chaque image).
  */
 export function imagesToEvict(files: readonly CachedImageFile[], options: { maxBytes: number, maxAgeMs: number, now: number }): string[] {
   const oldestFirst = [...files].sort((a, b) => a.mtime - b.mtime)
@@ -30,7 +30,7 @@ export function imagesToEvict(files: readonly CachedImageFile[], options: { maxB
   return evicted
 }
 
-/** Size cap of the image cache, from `NUXT_IMAGE_CACHE_MAX_MB` (1 GB by default). */
+/** Taille maximale du cache d'images, d'après `NUXT_IMAGE_CACHE_MAX_MB` (1 Go par défaut). */
 function maxCacheBytes(): number {
   const mb = Number(useRuntimeConfig().imageCacheMaxMb)
   return (Number.isFinite(mb) && mb >= 16 ? mb : DEFAULT_IMAGE_CACHE_MAX_MB) * 1024 * 1024
@@ -66,8 +66,9 @@ async function sweepImageCache(maxBytes: number): Promise<void> {
 }
 
 /**
- * Called after each image written to the cache. The cache is swept at the first write after the
- * server starts, then once an hour or after a tenth of its cap was written, whichever comes first.
+ * Appelée après chaque image écrite dans le cache. Le nettoyage a lieu à la première écriture après
+ * le démarrage du serveur, puis une fois par heure ou dès qu'un dixième de la taille maximale a été
+ * écrit.
  */
 export function noteImageCached(bytes: number): void {
   writtenSinceSweep += bytes

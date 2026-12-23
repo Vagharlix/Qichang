@@ -1,4 +1,4 @@
-/** One tierlist covers exactly one category (decision Q2). */
+/** Une tierlist couvre une seule catégorie (décision 0001). */
 export type Category = 'anime' | 'manga' | 'manhwa' | 'novel'
 
 /** Chaque valeur a son entrée dans `shared/utils/sources.ts`. Une liste partagée la contient : ne pas en retirer. */
@@ -6,20 +6,20 @@ export type ProviderId = 'anilist' | 'mal' | 'mangaupdates' | 'ranobedb' | 'kits
 
 export interface ExternalRef {
   provider: ProviderId
-  /** Identifier as given by the provider, always stored as a string. */
+  /** Identifiant tel que donné par la source, toujours gardé en texte. */
   id: string
 }
 
-/** Lightweight description of a work, as returned by a search. */
+/** Description légère d'une œuvre, telle qu'une recherche la renvoie. */
 export interface MediaSummary {
   ref: ExternalRef
-  /** Same work on other providers, e.g. the MAL id given by AniList (`idMal`). */
+  /** La même œuvre chez d'autres sources, par exemple l'identifiant MAL donné par AniList (`idMal`). */
   crossRefs: ExternalRef[]
   category: Category
   title: { romaji?: string, english?: string, native?: string, fallback: string }
-  /** Original cover URL on the provider's CDN. */
+  /** Adresse d'origine de la couverture, sur le CDN de la source. */
   coverUrl: string
-  /** Dominant colour of the cover, used as a placeholder while it loads. */
+  /** Couleur dominante de la couverture, affichée pendant son chargement. */
   coverColor?: string
   format?: string
   countryOfOrigin?: string
@@ -29,7 +29,7 @@ export interface MediaSummary {
 
 export interface TierItem {
   id: string
-  /** Snapshot taken when the item was added, so the list renders without network calls. */
+  /** Copie prise à l'ajout, pour que la liste s'affiche sans requête. */
   media: MediaSummary
   note?: string
 }
@@ -56,9 +56,9 @@ export interface TierList {
   id: string
   title: string
   category: Category
-  /** Top to bottom. */
+  /** De haut en bas. */
   tiers: Tier[]
-  /** Items not ranked yet ("reserve"). */
+  /** Œuvres pas encore classées (la « réserve »). */
   unrankedItemIds: string[]
   items: Record<string, TierItem>
   settings: TierListSettings

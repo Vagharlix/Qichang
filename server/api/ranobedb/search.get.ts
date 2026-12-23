@@ -10,5 +10,8 @@ const searchSeries = defineCachedFunction(async (q: string): Promise<SearchResul
   return (data.series ?? []).map(series => rdToResult(series))
 }, { name: 'ranobedb-search', maxAge: 60 * 60, getKey: (q: string) => q.toLowerCase() })
 
-/** Light novel series on RanobeDB matching `q` (RanobeDB does not send CORS headers, hence this route). */
+/**
+ * Séries de light novels de RanobeDB qui répondent à `q` (RanobeDB n'envoie pas d'en-têtes CORS,
+ * d'où cette route).
+ */
 export default defineEventHandler(event => searchSeries(searchTerm(event)))

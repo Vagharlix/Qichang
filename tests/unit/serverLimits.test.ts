@@ -48,7 +48,7 @@ describe('imagesToEvict', () => {
 
   it('over the cap, deletes the oldest until under 80 % of it', () => {
     const files = [file('d', 3, 1), file('a', 3, 4), file('c', 3, 2), file('b', 3, 3)]
-    // 12 MB for a 10 MB cap: the two oldest go (6 MB left ≤ 8 MB).
+    // 12 Mo pour un maximum de 10 Mo : les deux plus anciennes partent (il reste 6 Mo ≤ 8 Mo).
     expect(imagesToEvict(files, options)).toEqual(['a', 'b'])
   })
 })
@@ -78,7 +78,8 @@ describe('takeToken', () => {
   })
 
   it('keeps one visitor under the sources’ budgets', () => {
-    // MangaUpdates allows us 60 requests a minute (upstream.ts): a visitor gets about half.
+    // MangaUpdates nous accorde 60 requêtes par minute (upstream.ts) : un visiteur en a environ la
+    // moitié.
     expect(RATE_RULES.search.perMinute).toBeLessThanOrEqual(30)
     expect(RATE_RULES.search.capacity).toBeLessThan(60)
   })

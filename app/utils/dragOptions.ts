@@ -1,28 +1,29 @@
 /**
- * SortableJS options shared by every tier and by the Unranked pool.
+ * Options SortableJS communes à tous les tiers et à Unranked.
  *
- * `forceFallback` makes SortableJS emulate dragging with pointer events instead of the native
- * HTML5 drag and drop API: mouse, touch and pen then behave the same, the dragged cover follows
- * the pointer instead of a browser-generated ghost image, and automated browser tests can drive
- * it (they cannot drive native drag and drop reliably).
+ * Avec `forceFallback`, SortableJS imite le glisser-déposer avec des événements de pointeur au lieu
+ * d'utiliser celui du HTML5 : souris, doigt et stylet se comportent alors pareil, la couverture
+ * suit le pointeur au lieu d'une image fantôme du navigateur, et les tests automatiques peuvent le
+ * piloter (ils ne pilotent pas bien le glisser-déposer natif).
  */
 export const ITEM_DRAG_OPTIONS = {
   group: 'items',
   animation: 150,
-  // Touch: hold briefly before dragging so the page can still scroll with a swipe.
+  // Au doigt : appui bref avant de glisser, pour que la page défile encore d'un geste.
   delay: 150,
   delayOnTouchOnly: true,
   touchStartThreshold: 4,
   forceFallback: true,
-  // The dragged clone lives in <body> so `overflow: hidden` on the board cannot clip it.
+  // La copie glissée est dans <body>, pour que le `overflow: hidden` du plateau ne la coupe pas.
   fallbackOnBody: true,
-  // A few pixels of movement before a drag starts, so a click still selects the cover.
+  // Quelques pixels avant qu'un glissement commence, pour qu'un clic sélectionne toujours la
+  // couverture.
   fallbackTolerance: 3,
   ghostClass: 'tier-ghost',
   dragClass: 'tier-dragging',
 } as const
 
-/** Whole tiers, dragged by their handle only, so that covers keep their own drag. */
+/** Tiers entiers, glissés par leur poignée seulement : les couvertures gardent leur propre geste. */
 export const TIER_DRAG_OPTIONS = {
   group: 'tiers',
   handle: '.tier-handle',

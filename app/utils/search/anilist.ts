@@ -25,7 +25,7 @@ export interface AniListMedia {
   volumes?: number | null
 }
 
-/** What a list item needs (imports fetch hundreds of works: no summaries). */
+/** Ce qu'il faut à un élément de liste (un import demande des centaines d'œuvres : pas de résumés). */
 export const MEDIA_SUMMARY_FIELDS = `
   id idMal type format status countryOfOrigin isAdult
   startDate { year }
@@ -39,8 +39,9 @@ const MEDIA_FIELDS = `${MEDIA_SUMMARY_FIELDS}
 `
 
 /**
- * One request per search. Manhwa / manhua / webtoon are three AniList countries, fetched with
- * aliases in the same request (decision Q1: manhua goes with manhwa, donghua stay in anime).
+ * Une requête par recherche. Manhwa, manhua et webtoons sont trois pays chez AniList, demandés par
+ * alias dans la même requête (décision 0001 : les manhua vont avec les manhwa, les donghua restent en
+ * anime).
  */
 export function buildSearchQuery(category: Category): { query: string, aliases: string[] } {
   const page = (alias: string, filter: string) =>
@@ -73,7 +74,7 @@ function formatLabel(media: AniListMedia): string | undefined {
   return FORMATS[media.format] ?? media.format
 }
 
-/** Category of an AniList entry, or null when it fits none of ours (music videos, OEL comics…). */
+/** Catégorie d'une œuvre d'AniList, ou null quand aucune ne lui va (clips musicaux, BD occidentales…). */
 export function categoryOf(media: AniListMedia): Category | null {
   if (media.type === 'ANIME') return media.format === 'MUSIC' ? null : 'anime'
   if (media.format === 'NOVEL') return 'novel'
@@ -124,7 +125,7 @@ export function aniListToResult(media: AniListMedia, category: Category): Search
   }
 }
 
-/** Interleave the pages of a multi-country search so every country shows near the top. */
+/** Alterne les pages d'une recherche sur plusieurs pays, pour que chaque pays apparaisse en haut. */
 export function interleave<T>(lists: T[][]): T[] {
   const out: T[] = []
   const longest = Math.max(0, ...lists.map(list => list.length))
@@ -136,12 +137,13 @@ export function interleave<T>(lists: T[][]): T[] {
   return out
 }
 
-/** After a 429, AniList is left alone until its limit resets (epoch ms). */
+/** Après un 429, AniList n'est plus appelé avant la fin de sa limite (millisecondes depuis 1970). */
 let blockedUntil = 0
 
 /**
- * Seconds to wait after a 429. The browser cannot read `Retry-After` (AniList does not expose
- * it to scripts) but can read `X-RateLimit-Reset`, an epoch time in seconds.
+ * Secondes à attendre après un 429. Le navigateur ne peut pas lire `Retry-After` (AniList ne
+ * l'expose pas aux scripts), mais il peut lire `X-RateLimit-Reset`, une date en secondes depuis
+ * 1970.
  */
 export function retryDelay(headers: Headers, now = Date.now()): number {
   const retryAfter = Number(headers.get('retry-after'))

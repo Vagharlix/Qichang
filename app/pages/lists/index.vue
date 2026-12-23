@@ -103,7 +103,7 @@ function onFileChosen(event: Event) {
   if (file) void importFile(file)
 }
 
-// A tierlist file received from a friend can also be dropped anywhere on the page.
+// Le fichier d'une tierlist reçu d'un ami peut aussi être déposé n'importe où sur la page.
 const dropZone = useTemplateRef<HTMLElement>('dropZone')
 const { isOverDropZone } = useDropZone(dropZone, {
   onDrop: (files) => {

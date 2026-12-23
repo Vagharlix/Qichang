@@ -4,7 +4,8 @@ import { TIER_DRAG_OPTIONS } from '~/utils/dragOptions'
 
 const store = useTierlistStore()
 
-// The board drags whole tiers by their handle; covers are dragged by each row's own list.
+// Ici se glissent les tiers entiers, par leur poignée ; les couvertures, par la liste de chaque
+// rang.
 const tierIds = computed({
   get: () => store.list.tiers.map(tier => tier.id),
   set: ids => store.reorderTiers(ids),

@@ -6,18 +6,18 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Placeholder left in the list while an item is dragged. */
+/* Place laissée dans la liste pendant qu'un élément est glissé. */
 .tier-ghost {
   opacity: 0.35;
 }
 
-/* Clone that follows the pointer during a drag. */
+/* Copie qui suit le pointeur pendant le geste. */
 .tier-dragging {
   opacity: 0.9 !important;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
 
-/* The search box has its own clear button: hide the browser's. */
+/* Le champ de recherche a son propre bouton d'effacement : cacher celui du navigateur. */
 input[type='search']::-webkit-search-cancel-button {
   appearance: none;
 }

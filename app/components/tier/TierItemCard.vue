@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Keep exactly one root element and no root-level comment: SortableJS maps DOM children to array
-// indexes, and a comment would turn the component into a fragment that Vue cannot remove once
-// SortableJS has moved its element.
+// Garder un seul élément racine et aucun commentaire à la racine : SortableJS associe les enfants
+// du DOM aux index du tableau, et un commentaire ferait du composant un fragment, que Vue ne sait
+// plus retirer une fois que SortableJS a déplacé son élément.
 import { focusSibling } from '~/utils/focus'
 import { ITEM_SIZES } from '~/utils/tierPresets'
 import { displayTitle } from '~/utils/tierlistOps'
@@ -20,9 +20,9 @@ function focusItem(id: string) {
 }
 
 /**
- * Keyboard alternative to drag and drop (SortableJS has none):
- * 1-9 → tier n, 0 → Unranked, Alt+arrows → move, arrows → focus neighbours,
- * Enter/Space → show in the preview, Delete → remove.
+ * Équivalent au clavier du glisser-déposer (SortableJS n'en a pas) : 1-9 → tier n, 0 → Unranked,
+ * Alt+flèches → déplacer, flèches → aller aux voisins, Entrée/Espace → afficher dans l'aperçu,
+ * Suppr → retirer.
  */
 function onKeydown(event: KeyboardEvent) {
   const id = props.itemId

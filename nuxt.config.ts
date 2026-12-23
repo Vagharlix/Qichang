@@ -19,10 +19,11 @@ export default defineNuxtConfig({
     },
   },
 
-  // Fonts are self-hosted through @fontsource (see main.css): no request to a font CDN.
+  // Polices servies par le site avec @fontsource (voir main.css) : aucune requête vers un CDN de
+  // polices.
   ui: { fonts: false },
 
-  // Icons come from the locally installed @iconify-json/lucide set, never from the Iconify API.
+  // Icônes prises dans le paquet installé @iconify-json/lucide, jamais dans l'API d'Iconify.
   icon: {
     serverBundle: { collections: ['lucide'] },
     clientBundle: { scan: true },
@@ -32,14 +33,15 @@ export default defineNuxtConfig({
   routeRules: {
     '/': { prerender: true },
     '/about': { prerender: true },
-    // Lists live in IndexedDB and are drawn on <canvas>: browser-only rendering.
+    // Les listes sont dans IndexedDB et dessinées sur <canvas> : rendu dans le navigateur
+    // seulement.
     '/lists': { ssr: false },
     '/lists/**': { ssr: false },
     '/editor': { redirect: '/lists' },
   },
 
-  // Security headers on every response. Production only: the dev server (Vite) loads code in ways
-  // this policy would block.
+  // En-têtes de sécurité sur toutes les réponses. En production seulement : le serveur de
+  // développement (Vite) charge du code d'une façon que cette politique bloquerait.
   $production: {
     routeRules: {
       '/**': { headers: { ...SECURITY_HEADERS } },
@@ -47,9 +49,11 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // NUXT_IMAGE_CACHE_MAX_MB: size cap of the cover cache on disk (oldest images deleted first).
+    // NUXT_IMAGE_CACHE_MAX_MB : taille maximale du cache de couvertures sur le disque (les plus
+    // anciennes partent d'abord).
     imageCacheMaxMb: 1024,
-    // NUXT_TRUST_PROXY=true behind a reverse proxy, so the rate limits see each visitor's address.
+    // NUXT_TRUST_PROXY=true derrière un proxy inverse, pour que les limites voient l'adresse de
+    // chaque visiteur.
     trustProxy: false,
   },
 
@@ -60,10 +64,10 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'node-server',
     storage: {
-      // Disk cache for proxied cover images (mount this folder as a Docker volume).
+      // Cache disque des couvertures relayées (dossier à monter comme volume Docker).
       'img-cache': { driver: 'fs', base: './.data/img-cache' },
-      // Search results kept for an hour (defineCachedFunction). The default in-memory store never
-      // forgets an entry; this one keeps the most recent 20 MB.
+      // Résultats de recherche gardés une heure (defineCachedFunction). Le cache en mémoire par
+      // défaut n'oublie jamais une entrée ; celui-ci garde les 20 Mo les plus récents.
       'cache': { driver: 'lru-cache', max: 5000, maxSize: 20 * 1024 * 1024 },
     },
   },

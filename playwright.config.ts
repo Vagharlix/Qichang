@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const port = Number(process.env.E2E_PORT ?? 3000)
-// E2E_PREVIEW=1 tests the production build (run `pnpm build` first); otherwise the dev server.
+// E2E_PREVIEW=1 teste le build de production (lancer `pnpm build` avant) ; sinon, le serveur de
+// développement.
 const command = process.env.E2E_PREVIEW
   ? 'node .output/server/index.mjs'
   : `pnpm exec nuxt dev --port ${port}`
@@ -17,8 +18,8 @@ export default defineConfig({
     trace: 'off',
   },
   projects: [
-    // The site is made for computers. Tall enough for the six tiers and the Unranked pool to be
-    // on screen together while dragging.
+    // Le site est fait pour les ordinateurs. Assez haut pour que les six tiers et Unranked soient à
+    // l'écran ensemble pendant un glissement.
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 1200 } } },
   ],
   webServer: {

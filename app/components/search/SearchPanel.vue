@@ -17,11 +17,11 @@ defineShortcuts({ '/': () => input.value?.inputRef?.focus() })
 
 const placeholder = computed(() => `Search ${CATEGORY_LABELS[category.value].toLowerCase()}…`)
 
-/** Works of the list, to mark the results already in it (decision Q12). */
+/** Œuvres de la liste, pour marquer les résultats qui y sont déjà (décision 0004). */
 const index = computed(() => createWorkIndex(Object.values(store.list.items), item => item.media))
 const inList = computed(() => new Set(results.value.filter(result => index.value.find(result))))
 
-/** Result cards are copied, not moved, into tiers: the drop receives a placeholder id. */
+/** Les résultats sont copiés dans les tiers, pas déplacés : le dépôt reçoit un identifiant provisoire. */
 const dragOptions = {
   ...ITEM_DRAG_OPTIONS,
   group: { name: 'items', pull: 'clone', put: false },
@@ -30,7 +30,7 @@ const dragOptions = {
   preventOnFilter: false,
 } as const
 
-/** Last resort, once a search came back: add the work by hand. */
+/** Dernier recours, une fois la recherche terminée : ajouter l'œuvre à la main. */
 const manualOpen = ref(false)
 
 function clone(result: SearchResult): string {

@@ -5,7 +5,10 @@ import { mergeResults } from '~/utils/search/merge'
 import { sourceErrorMessage } from '~/utils/search/request'
 import { searchSource } from '~/utils/search/sources'
 
-/** Recent answers per source, shared by every search box: AniList allows few requests a minute. */
+/**
+ * Dernières réponses par source, communes à tous les champs de recherche : AniList accepte peu de
+ * requêtes par minute.
+ */
 const cache = new Map<string, SearchResult[]>()
 const CACHE_SIZE = 100
 
@@ -19,11 +22,11 @@ function normalizeTerms(raw: string): string {
   return raw.trim().replace(/\s+/g, ' ')
 }
 
-/** Search every source of a category as the user types, and merge the answers without duplicates. */
+/** Interroge toutes les sources d'une catégorie pendant la frappe et fusionne les réponses sans doublon. */
 export function useWorkSearch(category: MaybeRefOrGetter<Category>) {
   const terms = ref('')
   const results = shallowRef<SearchResult[]>([])
-  /** Terms the shown results answer, '' when nothing was searched. */
+  /** Termes auxquels répondent les résultats affichés, '' quand rien n'a été cherché. */
   const searchedTerms = ref('')
   const pendingSources = ref<SearchSource[]>([])
   const errors = ref<string[]>([])

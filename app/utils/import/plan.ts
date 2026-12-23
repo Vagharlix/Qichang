@@ -1,7 +1,7 @@
 /**
- * Pure planning of an import (decision Q4): which works of an AniList or MyAnimeList list go
- * into the open tierlist, and where. Everything goes to Unranked unless the user asks to place
- * works by their score.
+ * Plan d'un import (décision 0006), en fonctions pures : quelles œuvres d'une liste AniList ou
+ * MyAnimeList entrent dans la tierlist ouverte, et où. Tout va dans Unranked, sauf si l'utilisateur
+ * demande un placement par note.
  */
 import type { Category, MediaSummary, TierList } from '#shared/types/tierlist'
 import { createWorkIndex, workKeys } from '../search/merge'
@@ -13,7 +13,7 @@ export const IMPORT_STATUSES: ImportStatus[] = ['completed', 'current', 'paused'
 
 export interface ImportEntry {
   media: MediaSummary
-  /** 1-100, null when the user gave no score. */
+  /** 1 à 100, null quand l'utilisateur n'a pas mis de note. */
   score: number | null
   status: ImportStatus
 }
@@ -28,21 +28,24 @@ export interface ImportOptions {
 export interface ScoreBand {
   tierId: string
   label: string
-  /** Inclusive, 1-100 */
+  /** Bornes comprises, 1 à 100 */
   min: number
   max: number
   count: number
 }
 
 export interface ImportPlan {
-  /** In the order they are added: best scores first. */
+  /** Dans l'ordre d'ajout : meilleures notes d'abord. */
   additions: { media: MediaSummary, tierId: string | null }[]
   bands: ScoreBand[]
   counts: {
     total: number
     byStatus: Record<ImportStatus, number>
     otherCategory: number
-    /** The works of other categories, per category: they can be imported from a list of that category. */
+    /**
+     * Les œuvres des autres catégories, par catégorie : elles s'importent depuis une liste de cette
+     * catégorie.
+     */
     otherCategories: Partial<Record<Category, number>>
     filteredOut: number
     alreadyInList: number
@@ -53,7 +56,7 @@ export interface ImportPlan {
 const STATUS_ALIASES: Record<string, ImportStatus> = {
   // AniList
   CURRENT: 'current', REPEATING: 'current', COMPLETED: 'completed', PAUSED: 'paused', DROPPED: 'dropped', PLANNING: 'planning',
-  // MyAnimeList (text, and the numbers of old exports)
+  // MyAnimeList (texte, et nombres des anciens exports)
   'watching': 'current', 'reading': 'current', 'completed': 'completed', 'on-hold': 'paused', 'dropped': 'dropped',
   'plan to watch': 'planning', 'plan to read': 'planning',
   '1': 'current', '2': 'completed', '3': 'paused', '4': 'dropped', '6': 'planning',
@@ -66,8 +69,8 @@ export function normalizeStatus(raw: string): ImportStatus | null {
 }
 
 /**
- * Split the user's score range evenly between the tiers, best tier first, so someone who
- * never scores below 6/10 still fills the bottom tiers.
+ * Répartit la plage de notes de l'utilisateur en parts égales entre les tiers, le meilleur d'abord :
+ * même quelqu'un qui ne note jamais sous 6/10 remplit les derniers tiers.
  */
 export function scoreBands(tiers: TierList['tiers'], scores: number[]): Omit<ScoreBand, 'count'>[] {
   if (!tiers.length || !scores.length) return []
@@ -83,7 +86,7 @@ export function scoreBands(tiers: TierList['tiers'], scores: number[]): Omit<Sco
   }))
 }
 
-/** "Manhwa / Manhua / Webtoon (21), Light novel / Web novel (1)": most common first. */
+/** « Manhwa / Manhua / Webtoon (21), Light novel / Web novel (1) » : la plus fréquente d'abord. */
 export function otherCategoriesText(counts: Partial<Record<Category, number>>): string {
   return (Object.entries(counts) as [Category, number][])
     .filter(([, count]) => count > 0)

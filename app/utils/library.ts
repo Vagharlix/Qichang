@@ -1,4 +1,4 @@
-/** Operations on the set of saved lists. */
+/** Opérations sur l'ensemble des listes enregistrées. */
 import type { Category, TierList } from '#shared/types/tierlist'
 import { parseTierList } from '#shared/schemas/tierlist'
 import { plainList, requestPersistentStorage, type TierMakerDb } from './db'
@@ -14,7 +14,7 @@ export interface ListSummary {
   itemCount: number
   rankedCount: number
   updatedAt: string
-  /** Up to five covers, best tiers first, for the library card. */
+  /** Jusqu'à cinq couvertures, meilleurs tiers d'abord, pour la carte de la bibliothèque. */
   covers: string[]
   tierColors: string[]
 }
@@ -67,7 +67,10 @@ export async function deleteList(db: TierMakerDb, id: string): Promise<void> {
 
 export type ImportListResult = { ok: true, list: TierList, repaired: string[] } | { ok: false, error: string }
 
-/** Save a list read from a JSON file. It always gets a new id, so nothing is overwritten. */
+/**
+ * Enregistre une liste lue dans un fichier JSON. Elle reçoit toujours un nouvel identifiant : rien
+ * n'est écrasé.
+ */
 export async function importList(db: TierMakerDb, data: unknown): Promise<ImportListResult> {
   const parsed = parseTierList(data)
   if (!parsed.ok) return parsed

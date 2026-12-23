@@ -1,7 +1,8 @@
 /**
- * Kitsu (JSON:API, CORS open, no key): called from the browser like AniList. It knows the works
- * that only MyAnimeList lists (split seasons, prologues, specials…) and maps them to their MAL
- * and AniList ids, so they merge with AniList results instead of showing twice.
+ * Kitsu (JSON:API, CORS ouvert, sans clé) : appelé depuis le navigateur, comme AniList. Il connaît
+ * les œuvres que seul MyAnimeList liste (saisons coupées en deux, prologues, épisodes spéciaux…) et
+ * les relie à leurs identifiants MAL et AniList : elles fusionnent avec les résultats d'AniList au
+ * lieu d'apparaître deux fois.
  */
 import type { MediaDetails, SearchResult, UncoveredReason } from '#shared/types/search'
 import type { Category, ExternalRef } from '#shared/types/tierlist'
@@ -10,7 +11,7 @@ import { SourceError } from './request'
 
 export const KITSU_API = 'https://kitsu.app/api/edge'
 const PER_PAGE = 10
-/** Kitsu pages hold 20 resources at most. */
+/** Une page de Kitsu contient 20 éléments au plus. */
 const MAX_PAGE = 20
 
 export type KitsuKind = 'anime' | 'manga'
@@ -62,7 +63,10 @@ const STATUSES: Record<string, string> = {
   finished: 'Finished', current: 'Releasing', upcoming: 'Not yet released', tba: 'Not yet released', unreleased: 'Not yet released',
 }
 
-/** Category of a Kitsu work, or null when no tierlist holds it (music videos, OEL, doujinshi). */
+/**
+ * Catégorie d'une œuvre de Kitsu, ou null quand aucune tierlist ne la prend (clips musicaux, BD
+ * occidentales, doujinshi).
+ */
 export function kitsuCategory(media: KitsuMedia): Category | null {
   const subtype = media.attributes.subtype ?? ''
   if (media.type === 'anime') return subtype === 'music' ? null : 'anime'
@@ -85,7 +89,7 @@ const EXTERNAL_SITES: Record<string, ExternalRef['provider']> = {
   'anilist/manga': 'anilist',
 }
 
-/** MAL and AniList ids of a work, from the mappings included next to it. */
+/** Identifiants MAL et AniList d'une œuvre, d'après les correspondances jointes à la réponse. */
 export function kitsuCrossRefs(media: KitsuMedia, included: KitsuDocument<unknown>['included'] = []): ExternalRef[] {
   const ids = new Set((media.relationships?.mappings?.data ?? []).map(link => link.id))
   const refs: ExternalRef[] = []
@@ -155,7 +159,7 @@ async function kitsuRequest<T>(path: string, params: Record<string, string>, sig
 
 const kindOf = (category: Category): KitsuKind => category === 'anime' ? 'anime' : 'manga'
 
-/** Works of a category matching `search`, best match first (Kitsu's own ranking). */
+/** Œuvres d'une catégorie qui répondent à `search`, la meilleure d'abord (classement de Kitsu). */
 export async function searchKitsu(category: Category, search: string, signal?: AbortSignal): Promise<SearchResult[]> {
   const kind = kindOf(category)
   const document = await kitsuRequest<KitsuMedia[]>(kind, {
@@ -181,8 +185,9 @@ export async function kitsuMediaDetails(category: Category, id: string, signal?:
 }
 
 /**
- * Kitsu works by MyAnimeList id, 20 per request: how an import finds the works of a MAL export
- * that AniList does not list. Ids Kitsu does not map are left out of the result.
+ * Œuvres de Kitsu par identifiant MyAnimeList, 20 par requête : c'est ainsi qu'un import trouve les
+ * œuvres d'un export MAL qu'AniList n'a pas. Les identifiants inconnus de Kitsu sont absents du
+ * résultat.
  */
 export async function kitsuByMalIds(kind: KitsuKind, malIds: string[], signal?: AbortSignal): Promise<Map<string, KitsuMedia & { included: KitsuDocument<unknown>['included'] }>> {
   const found = new Map<string, KitsuMedia & { included: KitsuDocument<unknown>['included'] }>()
@@ -200,7 +205,7 @@ export async function kitsuByMalIds(kind: KitsuKind, malIds: string[], signal?: 
     for (const mapping of document.data) {
       const item = items.get(mapping.relationships?.item?.data?.id ?? '')
       if (!item) continue
-      // The mapping itself gives the MAL id; AniList's is unknown here.
+      // La correspondance donne elle-même l'identifiant MAL ; celui d'AniList est inconnu ici.
       const withMal: KitsuMedia & { included: KitsuDocument<unknown>['included'] } = {
         ...item,
         relationships: { mappings: { data: [{ id: mapping.id }] } },

@@ -1,9 +1,9 @@
 /**
- * Random identifier for tiers, items and lists.
+ * Identifiant aléatoire pour les tiers, les œuvres et les listes.
  *
- * `crypto.randomUUID` only exists in secure contexts (HTTPS or localhost). The site may be served
- * over plain HTTP on a friend's server, so fall back to `crypto.getRandomValues`, which is
- * available everywhere.
+ * `crypto.randomUUID` n'existe que dans un contexte sûr (HTTPS ou localhost). Le site peut être
+ * servi en HTTP simple sur un serveur personnel, d'où le repli sur `crypto.getRandomValues`,
+ * disponible partout.
  */
 export function newId(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()

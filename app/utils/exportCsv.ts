@@ -1,6 +1,6 @@
 /**
- * Spreadsheet export: one row per work, tiers top to bottom, then Unranked. Not re-importable
- * (the .json file is the format to edit later); meant for spreadsheets and other tools.
+ * Export pour tableur : une ligne par œuvre, les tiers de haut en bas, puis Unranked. Il ne se
+ * réimporte pas (le fichier .json est fait pour ça) ; il sert aux tableurs et aux autres outils.
  */
 import type { TierList } from '#shared/types/tierlist'
 import { SOURCES, sourceUrl } from '#shared/utils/sources'
@@ -8,7 +8,7 @@ import { containerOrder, displayTitle } from './tierlistOps'
 
 const HEADER = ['Tier', 'Rank', 'Title', 'English title', 'Romaji title', 'Native title', 'Format', 'Year', 'Source', 'Source ID', 'Link', 'AniList ID', 'MyAnimeList ID', 'Note']
 
-/** RFC 4180 quoting, and no formula injection when the file is opened in a spreadsheet. */
+/** Guillemets de la RFC 4180, et pas de formule injectée quand le fichier est ouvert dans un tableur. */
 export function csvCell(value: string | number | undefined | null): string {
   let text = value === undefined || value === null ? '' : String(value)
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
@@ -43,6 +43,6 @@ export function listToCsv(list: TierList): string {
       ])
     })
   }
-  // CRLF and a byte order mark: what spreadsheet programs expect to detect UTF-8.
+  // CRLF et marque d'ordre des octets : ce que les tableurs attendent pour reconnaître l'UTF-8.
   return `\uFEFF${rows.map(row => row.map(csvCell).join(',')).join('\r\n')}\r\n`
 }

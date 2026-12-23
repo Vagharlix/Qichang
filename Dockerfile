@@ -1,18 +1,18 @@
 # syntax=docker/dockerfile:1
 
-# ---- build ------------------------------------------------------------------
-# The build stage runs on the builder's own platform: the Nitro output is plain JavaScript,
-# so a single build serves every target platform of the runtime stage (amd64, arm64).
+# ---- construction -----------------------------------------------------------
+# Cette étape tourne sur la plateforme de la machine qui construit : la sortie de Nitro est du
+# simple JavaScript, donc une seule construction sert à toutes les plateformes (amd64, arm64).
 FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
 
-# Behind a TLS-intercepting proxy, pass its CA: --secret id=extra_ca,src=/path/to/ca.pem
-# (HTTP(S)_PROXY build args are picked up automatically and not kept in the image.)
+# Derrière un proxy qui intercepte TLS, donner son autorité : --secret id=extra_ca,src=/chemin/ca.pem
+# (les arguments HTTP(S)_PROXY sont pris en compte tout seuls et ne restent pas dans l'image).
 
-# Download dependencies from the lockfile alone, so this layer is reused until it changes.
+# Télécharge les dépendances d'après le seul lockfile : cette couche resert tant qu'il ne change pas.
 COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     --mount=type=secret,id=extra_ca,required=false \
@@ -24,16 +24,16 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     corepack enable && pnpm config set store-dir /pnpm/store && \
     pnpm install --offline --frozen-lockfile && pnpm build
 
-# ---- runtime ----------------------------------------------------------------
+# ---- exécution --------------------------------------------------------------
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000
 WORKDIR /app
 
-# The Nitro output is self-contained: no node_modules needed at runtime.
+# La sortie de Nitro se suffit à elle-même : pas de node_modules à l'exécution.
 COPY --from=build --chown=node:node /app/.output ./.output
-# Cover image cache of /api/img (see nuxt.config.ts → nitro.storage).
+# Cache des couvertures de /api/img (voir nuxt.config.ts → nitro.storage).
 RUN mkdir -p .data/img-cache && chown -R node:node .data
 VOLUME ["/app/.data"]
 

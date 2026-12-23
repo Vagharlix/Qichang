@@ -21,9 +21,9 @@ function anilistNovel(
 }
 
 /**
- * Light / web novels used by the prototype's "Load sample" button. Ids and cover URLs were
- * checked against AniList, RanobeDB and MangaUpdates on 2026-12-03; they mix the three image
- * hosts on purpose so the PNG export exercises both direct CORS images and the `/api/img` proxy.
+ * Light novels et web novels du bouton « Try the sample ». Identifiants et couvertures vérifiés sur
+ * AniList, RanobeDB et MangaUpdates le 2026-12-03 ; les trois hôtes d'images sont mélangés exprès,
+ * pour que l'export PNG passe par les images directes (CORS) et par notre route `/api/img`.
  */
 export const SAMPLE_NOVELS: readonly MediaSummary[] = [
   anilistNovel(94970, 89357, 'bx94970-q77X5sfRIKvU.jpg', 2015, {

@@ -11,7 +11,7 @@ function anime(id: number, title: string, extra: Record<string, unknown> = {}) {
   }
 }
 
-/** AniList as seen by the import: a user's list, and works looked up by MyAnimeList id. */
+/** AniList vu par l'import : la liste d'un utilisateur, et des œuvres cherchées par identifiant MyAnimeList. */
 async function routeAniList(page: Page) {
   await page.route('https://graphql.anilist.co/**', async (route) => {
     const { query, variables } = route.request().postDataJSON() as { query: string, variables: Record<string, unknown> }
@@ -63,9 +63,9 @@ test('imports a public AniList list into Unranked, then by score', async ({ page
 
   await readAniList(page, 'tester')
   await expect(page.locator('#import-found')).toHaveText('5')
-  // Named rather than dropped silently, with a link to the work.
+  // Nommée plutôt que retirée en silence, avec un lien vers l'œuvre.
   await expect(leftOut(page, 'music').getByRole('link', { name: 'Music Video' })).toHaveAttribute('href', 'https://anilist.co/anime/5')
-  // Planning is left out by default.
+  // « Planning » est décoché par défaut.
   const planning = page.locator('#import-review [role="checkbox"][data-status="planning"]')
   await expect(planning).not.toBeChecked()
   await expect(page.locator('#import-confirm')).toContainText('3')
@@ -74,7 +74,7 @@ test('imports a public AniList list into Unranked, then by score', async ({ page
   await expect(toasts(page)).toHaveText(/^3 /)
   await expect(page.locator('#unranked-heading')).toContainText('(3)')
 
-  // Again, placing by score: the works already there are skipped.
+  // Une seconde fois, en plaçant par note : les œuvres déjà là sont ignorées.
   await page.locator('#open-import').click()
   await readAniList(page, 'tester')
   await expect(leftOut(page, 'in-list')).toContainText('3')
@@ -97,7 +97,7 @@ test('imports a MyAnimeList export by score through AniList', async ({ page }) =
     <anime><series_animedb_id>998</series_animedb_id><series_title><![CDATA[Only on Kitsu]]></series_title><my_score>0</my_score><my_status>Completed</my_status></anime>
     <anime><series_animedb_id>999</series_animedb_id><series_title><![CDATA[Unknown anywhere]]></series_title><my_score>8</my_score><my_status>Completed</my_status></anime>
   </myanimelist>`
-  // Kitsu maps MAL ids to its own works: it knows 998.
+  // Kitsu relie les identifiants MAL à ses propres œuvres : il connaît 998.
   await page.route('https://kitsu.app/api/edge/mappings?**', route => route.fulfill({
     headers: { 'Access-Control-Allow-Origin': '*' },
     json: {
@@ -118,10 +118,10 @@ test('imports a MyAnimeList export by score through AniList', async ({ page }) =
   await expect(page.locator('#import-unscored')).toContainText('1')
   await page.locator('#import-confirm').click()
 
-  // 10 → S and 5 → F: the score range 5-10 is split between the six tiers.
+  // 10 → S et 5 → F : la plage de notes 5 à 10 est répartie entre les six tiers.
   await expect.poll(async () => (await itemIds(tier(page, 0))).length).toBe(1)
   await expect.poll(async () => (await itemIds(tier(page, 5))).length).toBe(1)
-  // The work found on Kitsu has no score: it waits in Unranked.
+  // L'œuvre trouvée sur Kitsu n'a pas de note : elle attend dans Unranked.
   await expect(unranked(page).getByRole('button', { name: 'Only on Kitsu' })).toBeVisible()
 })
 

@@ -4,8 +4,8 @@ const USER_AGENT = 'TierMaker'
 const TIMEOUT_MS = 10_000
 
 /**
- * Small per-host request budget, so a busy instance stays well within the sources' limits
- * (RanobeDB asks for at most 60 requests per minute).
+ * Petit quota de requêtes par hôte, pour qu'un site très utilisé reste bien en dessous des limites
+ * des sources (RanobeDB demande 60 requêtes par minute au plus).
  */
 const budgets = new Map<string, { perMinute: number, stamps: number[] }>([
   ['ranobedb.org', { perMinute: 50, stamps: [] }],
@@ -24,7 +24,7 @@ function takeBudget(host: string) {
   budget.stamps.push(now)
 }
 
-/** Fetch JSON from a data source, mapping its failures to HTTP errors our client understands. */
+/** Demande du JSON à une source ; ses échecs deviennent des erreurs HTTP que notre client comprend. */
 export async function upstreamJson(url: string, init: RequestInit = {}): Promise<unknown> {
   const host = new URL(url).hostname
   takeBudget(host)

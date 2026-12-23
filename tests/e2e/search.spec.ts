@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { COVER_RGB, dragWithMouse, itemIds, newList, routeCovers, solidPng, tier, unranked, waitForSave } from './helpers'
 
-/** AniList media as the GraphQL API returns them. */
+/** Œuvres d'AniList telles que l'API GraphQL les renvoie. */
 function aniListMedia(id: number, title: string, extra: Record<string, unknown> = {}) {
   return {
     id, idMal: id + 1000, type: 'MANGA', format: 'NOVEL', status: 'RELEASING', countryOfOrigin: 'JP', isAdult: false,
@@ -25,11 +25,15 @@ interface Sources {
   mangaupdates?: object[]
 }
 
-/** Answer the three sources from memory; AniList answers every page alias of the query. */
+/**
+ * Répond à la place des trois sources, depuis la mémoire ; AniList répond à chaque alias de page de
+ * la requête.
+ */
 async function routeSources(page: Page, sources: Sources) {
   await page.route('https://graphql.anilist.co/**', async (route) => {
     if (sources.anilist === 'busy') {
-      // Like AniList: scripts cannot read Retry-After, only the X-RateLimit-* headers.
+      // Comme AniList : un script ne peut pas lire Retry-After, seulement les en-têtes
+      // X-RateLimit-*.
       await route.fulfill({
         status: 429,
         headers: {
@@ -89,11 +93,11 @@ test('merges the sources without duplicates and adds a result from its preview',
   await preview.locator('[data-move-to]').nth(1).click()
   await expect.poll(async () => (await itemIds(tier(page, 1))).length).toBe(1)
   await expect(result(page, 'anilist:99026')).toHaveAttribute('data-in-list', 'true')
-  // The preview now shows the item of the list.
+  // L'aperçu montre maintenant l'élément de la liste.
   await expect(preview).toHaveAttribute('data-kind', 'item')
   await waitForSave(page)
 
-  // The work is in the list: a RanobeDB-only copy of it is recognised by its title.
+  // L'œuvre est dans la liste : sa copie connue de RanobeDB seul est reconnue à son titre.
   await page.reload()
   await expect.poll(async () => (await itemIds(tier(page, 1))).length).toBe(1)
   await searchBox(page).fill('apothecary')
@@ -110,7 +114,7 @@ test('drags a result into a tier and adds others with the keyboard', async ({ pa
 
   await dragWithMouse(page, result(page, 'anilist:1'), tier(page, 0))
   await expect.poll(async () => (await itemIds(tier(page, 0))).length).toBe(1)
-  // Copied, not moved: the result stays in the results, marked.
+  // Copié, pas déplacé : le résultat reste dans la recherche, marqué.
   await expect(result(page, 'anilist:1')).toHaveAttribute('data-in-list', 'true')
   await expect(page.locator('#announcement')).toContainText('First Novel: tier S, position 1')
 
@@ -122,12 +126,12 @@ test('drags a result into a tier and adds others with the keyboard', async ({ pa
   await page.keyboard.press('0')
   await expect.poll(async () => (await itemIds(unranked(page))).length).toBe(1)
 
-  // Adding the same work again is refused.
+  // Ajouter de nouveau la même œuvre est refusé.
   await page.keyboard.press('1')
   await expect(page.locator('#announcement')).toContainText('Third Novel is already in Unranked')
   await expect(page.locator('[data-item-id]')).toHaveCount(3)
 
-  // A result already in the list cannot be dragged in a second time.
+  // Un résultat déjà dans la liste ne peut pas y être glissé une seconde fois.
   await dragWithMouse(page, result(page, 'anilist:1'), tier(page, 1))
   await expect(page.locator('[data-item-id]')).toHaveCount(3)
   expect(await itemIds(tier(page, 1))).toEqual([])
@@ -143,7 +147,7 @@ test('says which source is busy and still shows the others', async ({ page }) =>
   await expect(page.locator('#search').getByRole('alert')).toHaveText(/^AniList is busy, try again in 4[0-2] s\.$/)
   await expect(results(page)).toHaveCount(1)
 
-  // RanobeDB results have no summary in the search: it is fetched for the preview.
+  // Les résultats de RanobeDB n'ont pas de résumé : il est demandé pour l'aperçu.
   await results(page).first().click()
   await expect(page.locator('#preview-description')).toHaveText('Summary from RanobeDB.')
   await expect(page.locator('#preview')).toContainText('3 volumes')
@@ -160,7 +164,7 @@ test('adds a work by hand, with a cover from the computer, when nothing is found
   await page.locator('#manual-title').fill('My Obscure Web Novel')
   await page.locator('#manual-year').fill('2019')
   await page.locator('#manual-cover-file').setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: solidPng(600, 900, COVER_RGB) })
-  // Shrunk in the browser: a JPEG small enough to live in the list.
+  // Réduite dans le navigateur : un JPEG assez petit pour vivre dans la liste.
   await expect(page.locator('#manual-cover')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
   await page.locator('[form="manual-add-form"]').click()
 
@@ -169,7 +173,7 @@ test('adds a work by hand, with a cover from the computer, when nothing is found
   await expect(page.locator('#preview')).toHaveAttribute('data-provider', 'custom')
   await expect(page.locator('#preview')).toContainText('2019')
 
-  // Once in the list, the same title is refused.
+  // Une fois dans la liste, le même titre est refusé.
   await page.locator('#add-by-hand').click()
   await page.locator('#manual-title').fill('my obscure web novel')
   await page.locator('[form="manual-add-form"]').click()
@@ -177,7 +181,7 @@ test('adds a work by hand, with a cover from the computer, when nothing is found
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  // Its cover is kept with the list.
+  // Sa couverture est gardée avec la liste.
   await waitForSave(page)
   await page.reload()
   await expect(work.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)

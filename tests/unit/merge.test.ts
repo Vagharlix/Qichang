@@ -73,7 +73,8 @@ describe('mergeResults', () => {
       { provider: 'mangaupdates', id: '42' },
     ])
     expect(apothecary.title.native).toBe('薬屋のひとりごと')
-    // AniList had no summary: the MangaUpdates one fills in, the AniList genres stay.
+    // AniList n'avait pas de résumé : celui de MangaUpdates le remplace, les genres d'AniList
+    // restent.
     expect(apothecary.details?.description).toBe('From MU')
     expect(apothecary.details?.genres).toEqual(['Mystery'])
   })
