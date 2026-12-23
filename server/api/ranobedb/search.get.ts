@@ -7,7 +7,7 @@ const searchSeries = defineCachedFunction(async (q: string): Promise<SearchResul
   url.searchParams.set('q', q)
   url.searchParams.set('limit', String(SEARCH_LIMIT))
   const data = await upstreamJson(url.href) as { series?: RdSeries[] }
-  return (data.series ?? []).map(rdToResult)
+  return (data.series ?? []).map(series => rdToResult(series))
 }, { name: 'ranobedb-search', maxAge: 60 * 60, getKey: (q: string) => q.toLowerCase() })
 
 /** Light novel series on RanobeDB matching `q` (RanobeDB does not send CORS headers, hence this route). */

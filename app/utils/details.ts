@@ -8,10 +8,10 @@ import { useDb } from './db'
 import { aniListMediaDetails, SourceError } from './search/anilist'
 import { kitsuMediaDetails } from './search/kitsu'
 
-export const DETAILS_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+const DETAILS_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1000
 
-export function detailsKey(ref: ExternalRef): string {
+function detailsKey(ref: ExternalRef): string {
   return `${ref.provider}:${ref.id}`
 }
 
@@ -32,7 +32,7 @@ export async function fetchRoute<T>(path: string, query: Record<string, string> 
  * Fetch the details of a work from its source, or null when the source has none to give. Kitsu
  * numbers anime and manga separately, hence the category.
  */
-export async function fetchDetails(ref: ExternalRef, category: Category, signal?: AbortSignal): Promise<MediaDetails | null> {
+async function fetchDetails(ref: ExternalRef, category: Category, signal?: AbortSignal): Promise<MediaDetails | null> {
   switch (ref.provider) {
     case 'anilist':
       return aniListMediaDetails(ref.id, signal)

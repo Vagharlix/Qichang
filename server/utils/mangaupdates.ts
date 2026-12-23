@@ -1,6 +1,6 @@
 import type { MediaDetails, SearchResult } from '#shared/types/search'
 import type { Category } from '#shared/types/tierlist'
-import { plainText, stripFormatSuffix } from '#shared/utils/text'
+import { MARKDOWN_LINK, plainText, stripFormatSuffix } from '#shared/utils/text'
 
 export const MU_API = 'https://api.mangaupdates.com/v1'
 
@@ -29,7 +29,6 @@ export function muCategory(type: string | null | undefined): Category | null {
 export interface MuRecord {
   series_id: number | string
   title: string
-  url?: string
   description?: string | null
   image?: { url?: { original?: string | null, thumb?: string | null } | null } | null
   type?: string | null
@@ -55,11 +54,11 @@ function parseYear(value: MuRecord['year']): number | undefined {
  */
 export function muDescription(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined
-  const cut = raw.search(/\n\s*\*\*(?:Original|Official|Raw|Links?|Note|Source|Translations?)\b[^*]*:?\*\*/i)
+  const cut = raw.search(/\n[ \t]*\*\*(?:Original|Official|Raw|Links?|Note|Source|Translations?)\b[^*]*\*\*/i)
   const synopsis = (cut > 0 ? raw.slice(0, cut) : raw)
     .split(/\n\s*\n/)
     // Drop blocks made of links only ("[Original Web Novel](…)") and bracketed notes.
-    .filter(block => block.replace(/\[[^\]]*\]\([^)]*\)/g, '').replace(/[\s,:;|/-]/g, '') !== '')
+    .filter(block => block.replace(MARKDOWN_LINK, '').replace(/[\s,:;|/-]/g, '') !== '')
     .filter(block => !/^\s*\[[^\]]*\]\s*$/.test(block))
     .join('\n\n')
   return plainText(synopsis) || undefined
@@ -71,7 +70,7 @@ export function muToResult(record: MuRecord, hitTitle?: string): SearchResult {
   const title = stripFormatSuffix(record.title)
   const altTitles = [hitTitle, ...(record.associated ?? []).map(entry => entry.title)]
     .filter((value): value is string => !!value)
-    .map(stripFormatSuffix)
+    .map(value => stripFormatSuffix(value))
     .filter(value => value !== title)
   return {
     ref: { provider: 'mangaupdates', id: String(record.series_id) },
@@ -94,9 +93,7 @@ export function muToDetails(record: MuRecord): MediaDetails {
   return {
     description: muDescription(record.description),
     genres: (record.genres ?? []).map(entry => entry.genre),
-    siteUrl: record.url,
     crossRefs: [],
-    altTitles: (record.associated ?? []).map(entry => entry.title),
     facts,
   }
 }

@@ -99,7 +99,7 @@ export function kitsuCrossRefs(media: KitsuMedia, included: KitsuDocument<unknow
   return refs
 }
 
-export function kitsuDetails(media: KitsuMedia, crossRefs: ExternalRef[] = []): MediaDetails {
+function kitsuDetails(media: KitsuMedia, crossRefs: ExternalRef[] = []): MediaDetails {
   const a = media.attributes
   const facts: string[] = []
   const status = a.status ? STATUSES[a.status] : undefined
@@ -113,9 +113,7 @@ export function kitsuDetails(media: KitsuMedia, crossRefs: ExternalRef[] = []): 
   return {
     description: plainText(a.synopsis) || undefined,
     genres: [],
-    siteUrl: `https://kitsu.app/${media.type}/${media.id}`,
     crossRefs,
-    altTitles: titlesOf(media),
     facts,
   }
 }

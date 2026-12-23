@@ -1,6 +1,6 @@
 import { createError } from 'h3'
 
-export const USER_AGENT = 'TierMaker/0.1'
+const USER_AGENT = 'TierMaker'
 const TIMEOUT_MS = 10_000
 
 /**

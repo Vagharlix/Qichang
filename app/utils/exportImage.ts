@@ -82,7 +82,7 @@ const COLORS = {
   unranked: '#52525b',
 }
 
-export interface LayoutRow {
+interface LayoutRow {
   label: string
   color: string
   items: TierItem[]
@@ -125,7 +125,7 @@ export function computeExportLayout(list: TierList, options: Pick<ImageExportOpt
 
   const providers = new Set(rows.flatMap(row => row.items.map(item => item.media.ref.provider)))
   providers.delete('custom')
-  const names = [...providers].map(p => PROVIDER_NAMES[p]).sort()
+  const names = [...providers].map(p => PROVIDER_NAMES[p]).sort((a, b) => a.localeCompare(b))
   const credits = names.length ? `Data and covers: ${names.join(', ')}` : ''
 
   return {
@@ -344,6 +344,6 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export function fileNameFor(title: string, extension: string): string {
   const slug = title.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
   return `${slug || 'tierlist'}.${extension}`
 }

@@ -13,11 +13,8 @@ export interface MediaDetails {
   /** Plain text, paragraphs separated by blank lines. */
   description?: string
   genres: string[]
-  /** Page of the work on its source. */
-  siteUrl?: string
   /** Ids of the same work on other sources (RanobeDB knows AniList and MAL ids, AniList knows MAL ids). */
   crossRefs: ExternalRef[]
-  altTitles: string[]
   /** Short facts such as "16 volumes" or "Ongoing". */
   facts: string[]
 }
