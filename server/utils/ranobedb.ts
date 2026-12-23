@@ -7,7 +7,7 @@ const IMAGE_BASE = 'https://images.ranobedb.org/'
 
 interface RdImage { filename?: string | null, nsfw?: boolean | null }
 
-/** The subset of a RanobeDB series we read (search hits and series pages share it). */
+/** La partie d'une série de RanobeDB que nous lisons (la même dans la recherche et la fiche). */
 export interface RdSeries {
   id: number
   title: string
@@ -19,7 +19,7 @@ export interface RdSeries {
   c_start_date?: number | null
   c_num_books?: number | null
   book?: { image?: RdImage | null } | null
-  // Series page only
+  // Fiche seulement
   anilist_id?: number | null
   mal_id?: number | null
   publication_status?: string | null
@@ -32,7 +32,7 @@ export interface RdSeries {
 
 const COUNTRIES: Record<string, string> = { 'ja': 'JP', 'ko': 'KR', 'zh-Hans': 'CN', 'zh-Hant': 'TW', 'zh': 'CN' }
 
-/** RanobeDB dates are YYYYMMDD numbers, 99999999 when unknown. */
+/** Les dates de RanobeDB sont des nombres AAAAMMJJ, 99999999 quand elles sont inconnues. */
 function yearOf(date: number | null | undefined): number | undefined {
   if (!date || date >= 99999999) return undefined
   const year = Math.floor(date / 10000)
@@ -51,7 +51,8 @@ function crossRefs(series: RdSeries): ExternalRef[] {
 }
 
 export function rdToResult(series: RdSeries): SearchResult {
-  // `title`/`romaji` are in the series' display language (usually English), `*_orig` in the original one.
+  // `title` et `romaji` sont dans la langue d'affichage de la série (souvent l'anglais), `*_orig`
+  // dans la langue d'origine.
   const english = series.lang === 'en' ? series.title : undefined
   const romaji = series.romaji_orig ?? series.romaji ?? undefined
   const native = series.title_orig ?? undefined
@@ -83,7 +84,7 @@ export function rdToDetails(series: RdSeries): MediaDetails {
     facts.push(series.publication_status[0]!.toUpperCase() + series.publication_status.slice(1))
   }
   return {
-    // Drop the trailing "[From [Publisher](url)]" credit line once the links are flattened.
+    // Retire la mention finale « [From [Publisher](url)] » une fois les liens aplatis.
     description: plainText(series.book_description?.description).replace(/\[From [^\]\n]*\]$/, '').trim() || undefined,
     genres: (series.tags ?? []).filter(tag => tag.ttype === 'genre').map(tag => tag.name[0]!.toUpperCase() + tag.name.slice(1)),
     crossRefs: crossRefs(series),

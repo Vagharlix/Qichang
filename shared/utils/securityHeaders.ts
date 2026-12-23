@@ -5,9 +5,10 @@ import { SOURCES } from './sources'
 const BROWSER_API_ORIGINS = Object.values(SOURCES).flatMap(source => source.browserApi ?? [])
 
 /**
- * Content-Security-Policy of every page. Scripts and styles stay on our own origin; inline ones are
- * allowed because Nuxt and the colour-mode switch use a few. Images: ours (proxy, data URLs of
- * covers added by hand, blobs of exports) and the two CDNs that send CORS headers.
+ * Content-Security-Policy de toutes les pages. Scripts et styles viennent de notre site ; ceux
+ * écrits dans la page sont acceptés, car Nuxt et le changement de thème en utilisent quelques-uns.
+ * Images : les nôtres (relais, data URL des couvertures ajoutées à la main, blobs des exports) et
+ * les deux CDN qui envoient les en-têtes CORS.
  */
 export const CONTENT_SECURITY_POLICY = [
   `default-src 'self'`,
@@ -23,8 +24,8 @@ export const CONTENT_SECURITY_POLICY = [
 ].join('; ')
 
 /**
- * Sent with every response in production (nuxt.config.ts). HSTS is left to the HTTPS reverse
- * proxy (deploy/Caddyfile): the app may also be served over plain HTTP on a local network.
+ * Envoyés avec toutes les réponses en production (nuxt.config.ts). HSTS est laissé au proxy HTTPS
+ * (deploy/Caddyfile) : le site peut aussi être servi en HTTP simple sur un réseau local.
  */
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Content-Security-Policy': CONTENT_SECURITY_POLICY,

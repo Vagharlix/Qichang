@@ -1,13 +1,13 @@
 /**
- * Pure operations on a TierList. They mutate the list in place so that they work the same on a
- * plain object (unit tests) and on the reactive state of the Pinia store.
+ * Opérations pures sur une TierList. Elles modifient la liste sur place, pour marcher pareil sur un
+ * objet simple (tests unitaires) et sur l'état réactif du store Pinia.
  */
 import type { Category, MediaSummary, Tier, TierItem, TierList, TitleLanguage } from '#shared/types/tierlist'
 import { newId } from './ids'
 import { sameWork, workKeys } from './search/merge'
 import { DEFAULT_SETTINGS, DEFAULT_TIERS, nextTierColor, type TierPreset } from './tierPresets'
 
-/** `null` stands for the reserve (unranked items). */
+/** `null` désigne la réserve (œuvres non classées). */
 export type ContainerId = string | null
 
 export interface ItemLocation {
@@ -31,13 +31,13 @@ export function createTierList(category: Category, title = 'My tierlist', now = 
   }
 }
 
-/** The array of item ids held by a tier or by the reserve. */
+/** Le tableau d'identifiants d'un tier ou de la réserve. */
 export function containerItems(list: TierList, container: ContainerId): string[] | undefined {
   if (container === null) return list.unrankedItemIds
   return list.tiers.find(tier => tier.id === container)?.itemIds
 }
 
-/** Tiers top to bottom, then the reserve. */
+/** Les tiers de haut en bas, puis la réserve. */
 export function containerOrder(list: TierList): ContainerId[] {
   return [...list.tiers.map(tier => tier.id), null]
 }
@@ -52,8 +52,8 @@ export function locateItem(list: TierList, itemId: string): ItemLocation | null 
 }
 
 /**
- * Move an item to `container`. `index` is the item's final position; it is clamped, and an
- * omitted index appends the item at the end.
+ * Déplace un élément vers `container`. `index` est sa position finale, ramenée dans les bornes ;
+ * sans `index`, l'élément va à la fin.
  */
 export function moveItem(list: TierList, itemId: string, container: ContainerId, index?: number): boolean {
   const from = locateItem(list, itemId)
@@ -65,7 +65,10 @@ export function moveItem(list: TierList, itemId: string, container: ContainerId,
   return true
 }
 
-/** Move an item one step up or down through [tiers..., reserve], keeping its index if possible. */
+/**
+ * Déplace un élément d'un cran vers le haut ou le bas dans [tiers..., réserve], à la même position
+ * si possible.
+ */
 export function moveItemVertically(list: TierList, itemId: string, delta: -1 | 1): boolean {
   const from = locateItem(list, itemId)
   if (!from) return false
@@ -75,7 +78,7 @@ export function moveItemVertically(list: TierList, itemId: string, delta: -1 | 1
   return moveItem(list, itemId, order[next]!, from.index)
 }
 
-/** Swap an item with its left (-1) or right (+1) neighbour. */
+/** Échange un élément avec son voisin de gauche (-1) ou de droite (+1). */
 export function moveItemHorizontally(list: TierList, itemId: string, delta: -1 | 1): boolean {
   const from = locateItem(list, itemId)
   if (!from) return false
@@ -91,7 +94,7 @@ export function removeItem(list: TierList, itemId: string): boolean {
   const from = locateItem(list, itemId)
   if (from) containerItems(list, from.container)!.splice(from.index, 1)
   const existed = itemId in list.items
-  // `items` is a plain record on purpose: the list is saved and exported as JSON.
+  // `items` est un objet simple exprès : la liste est enregistrée et exportée en JSON.
   // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
   delete list.items[itemId]
   return existed || from !== null
@@ -108,7 +111,7 @@ export function addTier(list: TierList, preset?: Partial<TierPreset>, index = li
   return tier
 }
 
-/** Remove a tier; its items go back to the end of the reserve, in order. */
+/** Retire un tier ; ses œuvres retournent à la fin de la réserve, dans l'ordre. */
 export function removeTier(list: TierList, tierId: string): boolean {
   const index = list.tiers.findIndex(tier => tier.id === tierId)
   if (index === -1) return false
@@ -127,8 +130,9 @@ export function moveTier(list: TierList, tierId: string, delta: -1 | 1): boolean
 }
 
 /**
- * Put the tiers in the order of `tierIds` (a drag of a tier). Unknown ids are ignored and tiers
- * missing from `tierIds` keep their relative order at the end: no tier is ever lost.
+ * Range les tiers dans l'ordre de `tierIds` (un tier glissé). Les identifiants inconnus sont
+ * ignorés et les tiers absents de `tierIds` gardent leur ordre, à la fin : aucun tier n'est jamais
+ * perdu.
  */
 export function reorderTiers(list: TierList, tierIds: string[]): void {
   const byId = new Map(list.tiers.map(tier => [tier.id, tier]))
@@ -138,8 +142,9 @@ export function reorderTiers(list: TierList, tierIds: string[]): void {
 }
 
 /**
- * An item of the list that is the same work as `media` (decision Q12: no duplicates), by shared
- * id first, then by title and year for works known to different sources.
+ * L'élément de la liste qui est la même œuvre que `media` (décision 0004 : pas de doublon) : par
+ * identifiant commun d'abord, puis par titre et année pour les œuvres venues de sources
+ * différentes.
  */
 export function findDuplicateItem(list: TierList, media: MediaSummary & { altTitles?: string[] }): TierItem | undefined {
   const keys = new Set(workKeys(media))
@@ -153,7 +158,7 @@ export type AddMediaResult =
   | { status: 'duplicate', item: TierItem }
   | { status: 'wrong-category' }
 
-/** Add a work to the reserve unless it is already in the list or belongs to another category. */
+/** Ajoute une œuvre à la réserve, sauf si elle est déjà dans la liste ou d'une autre catégorie. */
 export function addMedia(list: TierList, media: MediaSummary): AddMediaResult {
   if (media.category !== list.category) return { status: 'wrong-category' }
   const existing = findDuplicateItem(list, media)

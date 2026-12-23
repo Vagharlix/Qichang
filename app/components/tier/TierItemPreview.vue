@@ -5,7 +5,7 @@ import { displayTitle, findDuplicateItem, locateItem } from '~/utils/tierlistOps
 
 const store = useTierlistStore()
 const item = computed(() => store.selectedItem)
-/** The previewed work: a search result (not in the list yet) or an item of the list. */
+/** L'œuvre affichée : un résultat de recherche (pas encore dans la liste) ou un élément de la liste. */
 const media = computed<MediaSummary | null>(() => store.candidate ?? item.value?.media ?? null)
 const { details, loading, error } = useMediaDetails(() => store.candidate ?? item.value?.media ?? null)
 
@@ -16,7 +16,7 @@ const otherTitles = computed(() => {
   return [...new Set([t.english, t.romaji, t.native].filter((v): v is string => !!v && v !== title.value))]
 })
 const location = computed(() => item.value ? locateItem(store.list, item.value.id) : null)
-/** For a search result: the item that already holds this work, if any. */
+/** Pour un résultat de recherche : l'élément de la liste qui contient déjà cette œuvre, s'il existe. */
 const existing = computed(() => store.candidate ? findDuplicateItem(store.list, store.candidate) : undefined)
 const provider = computed(() => media.value ? SOURCES[media.value.ref.provider].name : '')
 const link = computed(() => media.value ? sourceUrl(media.value.ref, media.value.category) : null)

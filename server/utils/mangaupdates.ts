@@ -4,7 +4,10 @@ import { MARKDOWN_LINK, plainText, stripFormatSuffix } from '#shared/utils/text'
 
 export const MU_API = 'https://api.mangaupdates.com/v1'
 
-/** MangaUpdates types searched per category ("any": every type a tierlist holds, for imports). */
+/**
+ * Types de MangaUpdates cherchés par catégorie (« any » : tous ceux qu'une tierlist prend, pour les
+ * imports).
+ */
 export const MU_TYPES = {
   manga: ['Manga'],
   manhwa: ['Manhwa', 'Manhua'],
@@ -14,7 +17,10 @@ export const MU_TYPES = {
 
 export type MuSearchCategory = keyof typeof MU_TYPES
 
-/** Category of a MangaUpdates type, or null for types no tierlist holds (OEL, doujinshi…). */
+/**
+ * Catégorie d'un type de MangaUpdates, ou null pour ceux qu'aucune tierlist ne prend (BD
+ * occidentales, doujinshi…).
+ */
 export function muCategory(type: string | null | undefined): Category | null {
   switch (type) {
     case 'Manga': return 'manga'
@@ -25,7 +31,7 @@ export function muCategory(type: string | null | undefined): Category | null {
   }
 }
 
-/** The subset of a MangaUpdates series record we read (search hits and series pages share it). */
+/** La partie d'une série de MangaUpdates que nous lisons (la même dans la recherche et la fiche). */
 export interface MuRecord {
   series_id: number | string
   title: string
@@ -49,22 +55,23 @@ function parseYear(value: MuRecord['year']): number | undefined {
 }
 
 /**
- * MangaUpdates descriptions end with Markdown link blocks ("**Original Novel:** [Qidian](…)",
- * "**Official Translations:** …"). Keep the synopsis only.
+ * Les descriptions de MangaUpdates finissent par des blocs de liens Markdown (« **Original Novel:**
+ * [Qidian](…) », « **Official Translations:** … »). Ne garder que le résumé.
  */
 export function muDescription(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined
   const cut = raw.search(/\n[ \t]*\*\*(?:Original|Official|Raw|Links?|Note|Source|Translations?)\b[^*]*\*\*/i)
   const synopsis = (cut > 0 ? raw.slice(0, cut) : raw)
     .split(/\n\s*\n/)
-    // Drop blocks made of links only ("[Original Web Novel](…)") and bracketed notes.
+    // Retire les blocs faits seulement de liens (« [Original Web Novel](…) ») et les notes entre
+    // crochets.
     .filter(block => block.replace(MARKDOWN_LINK, '').replace(/[\s,:;|/-]/g, '') !== '')
     .filter(block => !/^\s*\[[^\]]*\]\s*$/.test(block))
     .join('\n\n')
   return plainText(synopsis) || undefined
 }
 
-/** A MangaUpdates series as a search result (callers keep the types a tierlist holds). */
+/** Une série de MangaUpdates en résultat de recherche (l'appelant garde les types qu'une tierlist prend). */
 export function muToResult(record: MuRecord, hitTitle?: string): SearchResult {
   const details = muToDetails(record)
   const title = stripFormatSuffix(record.title)

@@ -1,6 +1,6 @@
 /**
- * Lire la liste d'un utilisateur : une liste publique d'AniList par son pseudo (décision Q14), ou
- * les œuvres d'un export MyAnimeList, cherchées source par source (décision Q15).
+ * Lire la liste d'un utilisateur : une liste publique d'AniList par son pseudo, ou les œuvres d'un
+ * export MyAnimeList, cherchées source par source (décision 0006).
  */
 import type { SearchResult, UncoveredReason } from '#shared/types/search'
 import type { Category } from '#shared/types/tierlist'
@@ -23,7 +23,10 @@ export interface ImportProgress {
 
 type Report = (progress: ImportProgress) => void
 
-/** A work of the user's list that no tierlist can hold, named in the review so it does not vanish. */
+/**
+ * Une œuvre de la liste de l'utilisateur qu'aucune tierlist ne prend, nommée dans la revue pour ne
+ * pas disparaître.
+ */
 export interface UncoveredWork {
   title: string
   reason: UncoveredReason
@@ -43,8 +46,9 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * A request that waits out a rate limit instead of failing (imports make many): AniList's, or our
- * server's when it says a source is busy (503) or this visitor asks too much (429).
+ * Une requête qui attend la fin d'une limite au lieu d'échouer (un import en fait beaucoup) : celle
+ * d'AniList, ou celle de notre serveur quand une source est occupée (503) ou que ce visiteur
+ * demande trop (429).
  */
 async function patiently<T>(request: () => Promise<T>, report: (seconds: number) => void, signal?: AbortSignal): Promise<T> {
   for (let attempt = 1; ; attempt++) {
@@ -62,7 +66,7 @@ async function patiently<T>(request: () => Promise<T>, report: (seconds: number)
   }
 }
 
-/** The AniList list type holding a category. */
+/** Le type de liste d'AniList qui contient une catégorie. */
 export function aniListTypeOf(category: Category): 'ANIME' | 'MANGA' {
   return category === 'anime' ? 'ANIME' : 'MANGA'
 }
@@ -89,7 +93,10 @@ interface ListCollection {
 const PER_CHUNK = 500
 const MAX_CHUNKS = 40
 
-/** Every work of a public AniList list, once each (custom lists repeat entries). */
+/**
+ * Toutes les œuvres d'une liste publique d'AniList, une fois chacune (les listes personnalisées les
+ * répètent).
+ */
 export async function fetchAniListEntries(
   userName: string,
   type: 'ANIME' | 'MANGA',
@@ -132,8 +139,9 @@ export async function fetchAniListEntries(
 
 const BATCH = 50
 /**
- * Title lookups on MangaUpdates go through our server, which lets one visitor make about 30 a
- * minute: past that, the import waits and goes on. The cap only bounds the wait (about 7 min).
+ * Les recherches par titre sur MangaUpdates passent par notre serveur, qui en accepte environ 30
+ * par minute et par visiteur : au-delà, l'import attend puis continue. Ce plafond borne seulement
+ * l'attente (environ 7 min).
  */
 const MAX_TITLE_LOOKUPS = 200
 
@@ -260,7 +268,7 @@ export async function resolveMalEntries(
   return { entries, missing, uncovered }
 }
 
-/** Readable reason for a failed import request. */
+/** Raison lisible de l'échec d'un import. */
 export function importErrorMessage(error: unknown, userName?: string): string {
   if (error instanceof SourceError) {
     if (error.status === 404 && userName) return `No AniList user is called “${userName}”.`

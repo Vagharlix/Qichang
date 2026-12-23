@@ -28,7 +28,7 @@ interface SourceInfo {
 export type SearchSource = Exclude<ProviderId, 'mal' | 'custom'>
 
 /**
- * Par priorité : la première source qui connaît une œuvre la décrit (décision Q12). Mesuré sur
+ * Par priorité : la première source qui connaît une œuvre la décrit (décision 0004). Mesuré sur
  * des cas difficiles (décembre 2026) : AniList ne liste aucun web novel coréen ou chinois,
  * MangaUpdates les trouve, ainsi que les manhwa et manhua absents d'AniList ; Kitsu trouve les
  * anime que seul MyAnimeList liste (saisons coupées en deux…).

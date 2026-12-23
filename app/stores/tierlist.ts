@@ -13,21 +13,21 @@ import * as ops from '~/utils/tierlistOps'
 export type SaveState = 'saved' | 'pending' | 'saving' | 'error'
 
 /**
- * The tierlist being edited. It is loaded from IndexedDB by `open(id)` and saved back
- * automatically, a moment after each change.
+ * La tierlist en cours d'édition. `open(id)` la charge depuis IndexedDB, et elle y est enregistrée
+ * toute seule, un instant après chaque changement.
  */
 export const useTierlistStore = defineStore('tierlist', () => {
-  /** Placeholder until a list is opened; `ready` tells them apart. */
+  /** Liste vide en attendant qu'une liste soit ouverte ; `ready` fait la différence. */
   const list = ref<TierList>(ops.createTierList('anime'))
   const loadedId = ref<string | null>(null)
   const status = ref<'idle' | 'loading' | 'ready' | 'missing' | 'error'>('idle')
   const saveState = ref<SaveState>('saved')
   const selectedItemId = ref<string | null>(null)
-  /** Search result shown in the preview panel, not in the list yet. */
+  /** Résultat de recherche affiché dans l'aperçu, pas encore dans la liste. */
   const candidate = ref<SearchResult | null>(null)
-  /** Search results being dragged into a tier, by the placeholder id the drop inserts. */
+  /** Résultats en train d'être glissés vers un tier, par l'identifiant provisoire que le dépôt insère. */
   const draggedResults = new Map<string, SearchResult>()
-  /** Last action, read out by an aria-live region for screen reader users. */
+  /** Dernière action, lue par les lecteurs d'écran (région aria-live). */
   const announcement = ref('')
 
   const ready = computed(() => status.value === 'ready' && loadedId.value === list.value.id)
@@ -35,7 +35,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     selectedItemId.value ? list.value.items[selectedItemId.value] ?? null : null)
   const itemCount = computed(() => Object.keys(list.value.items).length)
 
-  // The modification date follows the content, whichever action or drag changed it.
+  // La date de modification suit le contenu, quelle que soit l'action ou le geste qui l'a changé.
   watch(
     () => [list.value.title, list.value.tiers, list.value.unrankedItemIds, list.value.items, list.value.settings],
     () => {
@@ -65,7 +65,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     void debouncedSave()
   }, { deep: true })
 
-  /** Write a pending change now (before leaving the page or opening another list). */
+  /** Écrit tout de suite un changement en attente (avant de quitter la page ou d'ouvrir une autre liste). */
   async function flush() {
     if (saveState.value === 'pending') await save()
   }
@@ -130,8 +130,9 @@ export const useTierlistStore = defineStore('tierlist', () => {
   }
 
   /**
-   * Replace the ids of a tier or of the reserve; used by drag and drop (vue-draggable-plus v-model).
-   * A search result dropped there arrives as a placeholder id (see `dragResult`) and is added.
+   * Remplace les identifiants d'un tier ou de la réserve ; sert au glisser-déposer (v-model de
+   * vue-draggable-plus). Un résultat de recherche déposé là arrive avec un identifiant provisoire
+   * (voir `dragResult`) et est ajouté.
    */
   function setContainerItems(container: ops.ContainerId, itemIds: string[]) {
     const ids = ops.containerItems(list.value, container)
@@ -147,7 +148,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     addResult(result, container, dropped)
   }
 
-  /** Placeholder id standing for a search result while it is dragged (the `clone` of the drag). */
+  /** Identifiant provisoire d'un résultat de recherche pendant qu'on le glisse (le `clone` du geste). */
   function dragResult(result: SearchResult): string {
     const id = `result:${newId()}`
     draggedResults.set(id, result)
@@ -175,15 +176,16 @@ export const useTierlistStore = defineStore('tierlist', () => {
     return result
   }
 
-  /** Where an item is, for messages: "tier S" or "Unranked". */
+  /** Où se trouve une œuvre, pour les messages : « tier S » ou « Unranked ». */
   function itemPlace(itemId: string): string {
     const location = ops.locateItem(list.value, itemId)
     return location ? containerName(location.container) : 'the list'
   }
 
   /**
-   * Add a search result to a tier (or the reserve), unless the work is already in the list.
-   * Its details are cached, and those that bring ids from other sources complete the item.
+   * Ajoute un résultat de recherche à un tier (ou à la réserve), sauf si l'œuvre est déjà dans la
+   * liste. Sa fiche est mise en cache, et complète l'élément quand elle apporte des identifiants
+   * d'autres sources.
    */
   function addResult(result: SearchResult, container: ops.ContainerId = null, index?: number): ops.AddMediaResult {
     const added = ops.addMedia(list.value, toMediaSummary(result))
@@ -195,7 +197,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     const { item } = added
     if (container !== null || index !== undefined) ops.moveItem(list.value, item.id, container, index)
     announceLocation(item.id)
-    // Added from the preview: keep showing it, now as an item of the list.
+    // Ajouté depuis l'aperçu : continuer à l'afficher, désormais comme élément de la liste.
     if (candidate.value === result) select(item.id)
     void completeItem(item.id, result)
     return added
@@ -216,7 +218,8 @@ export const useTierlistStore = defineStore('tierlist', () => {
     const extra = details.crossRefs.filter(ref => !known.has(ref.provider))
     if (!extra.length) return
     item.media.crossRefs.push(...extra.map(ref => ({ ...ref })))
-    // The new ids can reveal that the work was already there under another source.
+    // Les nouveaux identifiants peuvent révéler que l'œuvre était déjà là, venue d'une autre
+    // source.
     const others = { ...list.value, items: Object.fromEntries(Object.entries(list.value.items).filter(([id]) => id !== itemId)) }
     const duplicate = ops.findDuplicateItem(others, item.media)
     if (duplicate) {
@@ -227,7 +230,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     }
   }
 
-  /** Add the works of an import plan; returns how many were added. */
+  /** Ajoute les œuvres d'un plan d'import ; renvoie le nombre d'œuvres ajoutées. */
   function importAdditions(additions: { media: MediaSummary, tierId: string | null }[]): number {
     let added = 0
     for (const { media, tierId } of additions) {
@@ -240,7 +243,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     return added
   }
 
-  /** Show a search result in the preview panel. */
+  /** Affiche un résultat de recherche dans l'aperçu. */
   function previewResult(result: SearchResult | null) {
     candidate.value = result
     if (result) selectedItemId.value = null
@@ -269,7 +272,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
     ops.reorderTiers(list.value, tierIds)
   }
 
-  /** Say where a tier now is, after it was moved. */
+  /** Dit où se trouve un tier après son déplacement. */
   function announceTier(tierId: string) {
     const index = list.value.tiers.findIndex(tier => tier.id === tierId)
     if (index === -1) return

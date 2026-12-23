@@ -4,7 +4,7 @@ import { AUTO_PNG_MAX_BYTES, computeExportLayout, encodeExport, JPEG_QUALITY, wr
 import { addMedia, createTierList, moveItem } from '../../app/utils/tierlistOps'
 import { media } from './fixtures'
 
-/** Every character is 10 px wide. */
+/** Chaque caractère fait 10 px de large. */
 const measure = (text: string) => text.length * 10
 
 describe('wrapText', () => {
@@ -76,7 +76,7 @@ describe('fileNameFor', () => {
 })
 
 describe('encodeExport', () => {
-  /** A fake canvas encoder: the PNG and the JPEG weigh what the test says. */
+  /** Un faux encodeur de canvas : le PNG et le JPEG pèsent ce que dit le test. */
   function encoder(pngBytes: number, jpegBytes: number) {
     const calls: [string, number | undefined][] = []
     const encode = async (type: string, quality?: number) => {

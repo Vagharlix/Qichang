@@ -15,8 +15,8 @@ const searchSeries = defineCachedFunction(async (category: MuSearchCategory, q: 
 }, { name: 'mu-search', maxAge: 60 * 60, getKey: (category: MuSearchCategory, q: string) => `${category}:${q.toLowerCase()}` })
 
 /**
- * Series on MangaUpdates matching `q`, of one category (`?category=manga|manhwa|novel|any`,
- * novels by default). MangaUpdates does not send CORS headers, hence this route.
+ * Séries de MangaUpdates qui répondent à `q`, d'une catégorie (`?category=manga|manhwa|novel|any`,
+ * les romans par défaut). MangaUpdates n'envoie pas d'en-têtes CORS, d'où cette route.
  */
 export default defineEventHandler((event) => {
   const raw = getQuery(event).category

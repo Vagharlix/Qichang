@@ -9,7 +9,7 @@ describe('newId', () => {
   })
 
   it('works without crypto.randomUUID (plain HTTP hosting)', () => {
-    // Shadow the prototype method, as in a non-secure context.
+    // Cache la méthode du prototype, comme dans un contexte non sûr.
     Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true })
     try {
       const id = newId()

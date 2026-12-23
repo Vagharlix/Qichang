@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * Every cover <img> goes through this component, so a given URL is always requested in the
- * same CORS mode. The AniList CDN only sends CORS headers when the request carries an Origin:
- * if one page loads a cover without `crossorigin` and another with it, the browser may reuse
- * the first (non-CORS) response and block the second, which breaks the canvas export.
+ * Toutes les couvertures (<img>) passent par ce composant, pour qu'une adresse soit toujours
+ * demandée dans le même mode CORS. Le CDN d'AniList n'envoie les en-têtes CORS que si la requête
+ * porte un Origin : si une page charge une couverture sans `crossorigin` et une autre avec, le
+ * navigateur peut resservir la première réponse (sans CORS) et bloquer la seconde, ce qui casse
+ * l'export sur canvas.
  */
 const props = defineProps<{ url: string }>()
 

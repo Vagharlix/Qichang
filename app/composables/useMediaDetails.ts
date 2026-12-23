@@ -4,7 +4,7 @@ import { SOURCES } from '#shared/utils/sources'
 import { loadDetails } from '~/utils/details'
 import { sourceErrorMessage } from '~/utils/search/request'
 
-/** Details of the work shown in the preview panel: given with a search hit, cached, or fetched. */
+/** Fiche de l'œuvre affichée dans l'aperçu : donnée avec le résultat, prise dans le cache ou demandée. */
 export function useMediaDetails(source: MaybeRefOrGetter<{ ref: ExternalRef, category: Category, details?: MediaDetails } | null | undefined>) {
   const details = shallowRef<MediaDetails | null>(null)
   const loading = ref(false)

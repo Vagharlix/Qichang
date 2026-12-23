@@ -39,7 +39,7 @@ const saveLabel = computed(() => ({
   error: 'Not saved',
 })[store.saveState])
 
-/** Big lists take a while to load their covers: the button counts them. */
+/** Une grande liste met du temps à charger ses couvertures : le bouton les compte. */
 const exportLabel = computed(() => {
   const progress = exportProgress.value
   if (!exporting.value || !progress || progress.total < 50) return 'Export image'
@@ -83,8 +83,9 @@ async function exportImage(format: ExportFormat = 'auto') {
 }
 
 /**
- * Sharing stays simple (no account, no server storage): a file to send. The .json file is the
- * tierlist itself, which the friend opens with "Import file"; the image is for showing it.
+ * Le partage reste simple (ni compte, ni stockage sur le serveur) : un fichier à envoyer. Le
+ * fichier .json est la tierlist elle-même, que l'ami ouvre avec « Import file » ; l'image sert à la
+ * montrer.
  */
 const shareItems = computed<DropdownMenuItem[][]>(() => [
   [
@@ -194,11 +195,9 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
           </div>
         </div>
 
-        <!--
-          Wide screens: the tiers on the left, and on the right a column that stays in view with
-          the search, the details and Unranked, so that covers can be dragged at any time.
-          Narrower windows stack them: search, details, tiers, then Unranked.
-        -->
+        <!-- Écran large : les tiers à gauche et, à droite, une colonne qui reste visible avec la
+             recherche, la fiche et Unranked, pour pouvoir glisser des couvertures à tout moment.
+             Fenêtre plus étroite : l'un sous l'autre, recherche, fiche, tiers, puis Unranked. -->
         <div class="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_26rem]">
           <TierBoard class="order-3 lg:order-1" />
           <div class="contents lg:sticky lg:top-4 lg:order-2 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:gap-4 lg:overflow-y-auto">

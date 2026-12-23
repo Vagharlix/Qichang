@@ -1,4 +1,4 @@
-# Nuxt / Nitro build output
+# Sorties de Nuxt et de Nitro
 .output
 .data
 .nuxt
@@ -6,10 +6,10 @@
 .cache
 dist
 
-# Dependencies
+# Dépendances
 node_modules
 
-# Logs
+# Journaux
 logs
 *.log
 
@@ -18,14 +18,14 @@ test-results
 playwright-report
 blob-report
 
-# Misc
+# Divers
 .DS_Store
 .fleet
 .idea
 .vscode/*
 !.vscode/extensions.json
 
-# Local env files
+# Variables d'environnement locales
 .env
 .env.*
 !.env.example

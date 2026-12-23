@@ -66,7 +66,7 @@ test('shares a list as a file that a friend imports', async ({ page, browser, ba
   const json = JSON.parse(await readFile((await download.path())!, 'utf8'))
   expect(json).toMatchObject({ schemaVersion: 1, category: 'novel', exportedBy: 'TierMaker' })
 
-  // The friend, in another browser: imports it from My tierlists and opens it from the toast.
+  // L'ami, dans un autre navigateur : l'importe depuis My tierlists et l'ouvre depuis le message.
   const friend = await browser.newPage({ baseURL })
   await routeCovers(friend)
   await friend.goto('/lists')
@@ -77,7 +77,7 @@ test('shares a list as a file that a friend imports', async ({ page, browser, ba
   await expect(friend).toHaveURL(/\/lists\/[\w-]+$/)
   await expect.poll(() => itemIds(tier(friend, 1)).then(ids => ids.length)).toBe(1)
 
-  // Dropped on the page, the file is imported too.
+  // Déposé sur la page, le fichier est importé aussi.
   const bytes = [...await readFile((await download.path())!)]
   await friend.goto('/lists')
   await expect(friend.locator('[data-list-id]')).toHaveCount(1)
@@ -107,8 +107,8 @@ test('shows a clear message for an unknown list and redirects the old editor URL
 })
 
 async function coversFromLibraryToExport(page: Page) {
-  // The library card loads the covers first; the editor and the export must not be handed a
-  // cached response without CORS headers (see CoverImage.vue).
+  // La carte de la bibliothèque charge les couvertures en premier ; l'éditeur et l'export ne
+  // doivent pas recevoir une réponse en cache sans en-têtes CORS (voir CoverImage.vue).
   await openSample(page)
   await page.locator('nav a[href="/lists"]').click()
   await expect(page.locator('[data-list-id] img')).toHaveCount(5)
@@ -131,9 +131,9 @@ test('covers shown in the library can still be drawn in the PNG export', async (
 })
 
 test.describe('with the real image CDNs', () => {
-  // Network test, off by default: E2E_LIVE=1 (the server needs outbound access for /api/img).
-  // Routed responses skip the browser's HTTP cache, so only real CDNs reproduce the AniList
-  // CORS caching trap.
+  // Test sur le réseau, désactivé par défaut : E2E_LIVE=1 (le serveur doit pouvoir sortir pour
+  // /api/img). Les réponses interceptées ne passent pas par le cache HTTP du navigateur : seuls les
+  // vrais CDN reproduisent le piège du cache CORS d'AniList.
   test.skip(!process.env.E2E_LIVE, 'set E2E_LIVE=1 to run against AniList, RanobeDB and MangaUpdates')
 
   test('covers shown in the library can still be drawn in the PNG export', async ({ page }) => {

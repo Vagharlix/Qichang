@@ -3,7 +3,10 @@ import type { ExternalRef, MediaSummary } from '#shared/types/tierlist'
 import { isSearchSource, refKey } from '#shared/utils/sources'
 import { normalizeTitle } from '#shared/utils/text'
 
-/** A work as known to a list item or a search result; `altTitles` only exist on the latter. */
+/**
+ * Une œuvre vue par un élément de liste ou un résultat de recherche ; `altTitles` n'existe que sur
+ * le second.
+ */
 type Work = MediaSummary & { altTitles?: string[] }
 
 const MAX_YEAR_GAP = 3
@@ -28,9 +31,10 @@ function titlesOf(work: Work): Set<string> {
 }
 
 /**
- * Whether two descriptions are the same work. Shared ids decide first: one id in common means
- * yes, two different ids on the same source mean no (except for works added by hand). Otherwise the works must share a title
- * (normalised) and start within a few years of each other; very short titles need close years.
+ * Dit si deux descriptions sont la même œuvre. Les identifiants communs décident d'abord : un seul
+ * en commun veut dire oui, deux différents chez la même source veulent dire non (sauf pour les
+ * œuvres ajoutées à la main). Sinon, les œuvres doivent partager un titre (normalisé) et commencer
+ * à quelques années d'écart au plus ; un titre très court demande des années proches.
  */
 export function sameWork(a: Work, b: Work): boolean {
   if (a.category !== b.category) return false
@@ -45,7 +49,8 @@ export function sameWork(a: Work, b: Work): boolean {
     const ids = idsA.get(ref.provider)
     if (!ids) continue
     if (ids.has(ref.id)) return true
-    // Works added by hand get random ids: two of them can still be the same work.
+    // Les œuvres ajoutées à la main ont un identifiant tiré au hasard : deux d'entre elles peuvent
+    // être la même œuvre.
     if (ref.provider !== 'custom') conflict = true
   }
   if (conflict) return false
@@ -67,7 +72,7 @@ function addRefs(target: SearchResult, refs: ExternalRef[]) {
   }
 }
 
-/** Fold `other` (a lower-priority description of the same work) into `target`. */
+/** Fond `other` (description moins prioritaire de la même œuvre) dans `target`. */
 function absorb(target: SearchResult, other: SearchResult) {
   addRefs(target, refsOf(other))
   target.altTitles = [...new Set([...target.altTitles, ...other.altTitles, other.title.fallback])]
@@ -92,7 +97,10 @@ function clone(result: SearchResult): SearchResult {
   }
 }
 
-/** How well a result matches the search terms: 0 exact title, 1 title starts with them, 2 other. */
+/**
+ * À quel point un résultat répond aux termes cherchés : 0 titre exact, 1 titre qui commence par
+ * eux, 2 autre.
+ */
 function matchRank(result: SearchResult, terms: string): number {
   const query = normalizeTitle(terms)
   if (!query) return 2
@@ -101,23 +109,27 @@ function matchRank(result: SearchResult, terms: string): number {
   return [...titles].some(title => title.startsWith(query)) ? 1 : 2
 }
 
-/** Whether every word of the terms appears in one of the titles (typos aside, a loose match). */
+/** Dit si chaque mot cherché apparaît dans un des titres (sinon, la réponse est trop large). */
 function matchesTerms(result: SearchResult, terms: string): boolean {
   const words = terms.split(/\s+/).map(word => normalizeTitle(word)).filter(Boolean)
   const titles = [...titlesOf(result)]
   return words.every(word => titles.some(title => title.includes(word)))
 }
 
-/** Number of our search sources that know the work: the main entry of a series tends to be on all. */
+/**
+ * Nombre de nos sources de recherche qui connaissent l'œuvre : l'entrée principale d'une série est
+ * souvent partout.
+ */
 function sourceCount(result: SearchResult): number {
   return refsOf(result).filter(ref => isSearchSource(ref.provider)).length
 }
 
 /**
- * Merge the results of several sources into one list without duplicates (decision Q12).
- * `bySource` is in priority order. The secondary sources search loosely, so their results that
- * add a work are kept only when they contain the search terms. Exact title matches come first,
- * then works known to several sources; otherwise each source keeps its own ranking.
+ * Fusionne les résultats de plusieurs sources en une liste sans doublon (décision 0004). `bySource`
+ * est par priorité. Les sources secondaires cherchent large : leurs résultats qui ajoutent une
+ * œuvre ne sont gardés que s'ils contiennent les termes cherchés. Les titres exacts viennent
+ * d'abord, puis les œuvres connues de plusieurs sources ; pour le reste, chaque source garde son
+ * classement.
  */
 export function mergeResults(bySource: SearchResult[][], terms = ''): SearchResult[] {
   const merged: SearchResult[] = []
@@ -134,7 +146,7 @@ export function mergeResults(bySource: SearchResult[][], terms = ''): SearchResu
     .map(entry => entry.result)
 }
 
-/** The part of a search result stored in a list item. */
+/** La partie d'un résultat de recherche gardée dans une liste. */
 export function toMediaSummary(result: SearchResult): MediaSummary {
   const media: MediaSummary = {
     ref: { ...result.ref },
@@ -153,8 +165,8 @@ export function toMediaSummary(result: SearchResult): MediaSummary {
 }
 
 /**
- * Lookup of the works already in a list, for checking many search results at once: same answer
- * as `sameWork` against each of them, without comparing every pair.
+ * Index des œuvres déjà dans une liste, pour vérifier beaucoup de résultats d'un coup : même
+ * réponse que `sameWork` contre chacune, sans comparer toutes les paires.
  */
 export function createWorkIndex<T>(entries: T[], workOf: (entry: T) => Work) {
   const byKey = new Map<string, T>()
@@ -184,9 +196,9 @@ export function createWorkIndex<T>(entries: T[], workOf: (entry: T) => Work) {
 }
 
 /**
- * The one candidate whose title is exactly `title` (normalised), leaving out works already
- * known (`known`): how an import places a MyAnimeList work that no source finds by its id. Null
- * when none or several match, rather than guess.
+ * Le seul candidat dont le titre est exactement `title` (normalisé), sans compter les œuvres déjà
+ * trouvées (`known`) : c'est ainsi qu'un import place une œuvre de MyAnimeList qu'aucune source ne
+ * trouve par son identifiant. Null quand il n'y en a aucun ou plusieurs, plutôt que de deviner.
  */
 export function exactTitleMatch<T extends Work>(title: string, candidates: T[], known: Work[] = []): T | null {
   const wanted = normalizeTitle(title)

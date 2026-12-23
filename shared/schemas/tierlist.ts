@@ -1,19 +1,19 @@
 /**
- * Runtime validation of a TierList, for everything that did not come from our own code:
- * IndexedDB (written by an older or newer version of the app) and imported JSON files.
+ * Validation d'une TierList, pour tout ce qui ne vient pas de notre propre code : IndexedDB (écrit
+ * par une version plus ancienne ou plus récente du site) et fichiers JSON importés.
  */
 import { z } from 'zod'
 import type { ProviderId, TierList } from '../types/tierlist'
 import { isDataCover, isProxyAllowed } from '../utils/images'
 import { SOURCES } from '../utils/sources'
 
-// No `new Function`: the Content-Security-Policy forbids it, and Zod would try it once (and log a
-// violation) before falling back to this mode anyway.
+// Pas de `new Function` : la Content-Security-Policy l'interdit, et Zod l'essaierait une fois (en
+// laissant une erreur dans la console) avant de se rabattre sur ce mode.
 z.config({ jitless: true })
 
 const CATEGORIES = ['anime', 'manga', 'manhwa', 'novel'] as const
 
-/** Generous limits: they only exist to refuse absurd files before they reach the UI. */
+/** Limites larges : elles servent seulement à refuser un fichier absurde avant qu'il atteigne l'interface. */
 const LIMITS = {
   title: 200,
   tierLabel: 40,
@@ -26,9 +26,10 @@ const LIMITS = {
 const text = (max = LIMITS.text) => z.string().max(max)
 const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i).transform(value => value.toLowerCase())
 /**
- * Covers come from the known image hosts (HTTPS), or are small images added by hand (data URLs).
- * Anything else is dropped (the card shows its title): a cover from another site would tell that
- * site the IP address of whoever opens a shared file, and the Content-Security-Policy blocks it.
+ * Les couvertures viennent des hôtes d'images connus (HTTPS) ou sont de petites images ajoutées à
+ * la main (data URL). Le reste est retiré (la carte montre le titre) : une couverture d'un autre
+ * site lui donnerait l'adresse IP de quiconque ouvre un fichier partagé, et la
+ * Content-Security-Policy la bloque.
  */
 const coverUrl = z.string().transform((value) => {
   if (isDataCover(value)) return value
@@ -95,9 +96,9 @@ export type ParseResult =
   | { ok: false, error: string }
 
 /**
- * Validate a list and repair what can be repaired: ids pointing to no item are dropped, an
- * item placed twice keeps its first place, items placed nowhere go to the end of Unranked,
- * and items of another category are removed (one category per list).
+ * Valide une liste et répare ce qui peut l'être : les identifiants sans œuvre sont retirés, une
+ * œuvre placée deux fois garde sa première place, celles qui ne sont nulle part vont à la fin
+ * d'Unranked, et celles d'une autre catégorie sont retirées (une catégorie par liste).
  */
 export function parseTierList(data: unknown): ParseResult {
   const result = tierListSchema.safeParse(data)

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { ContextMenuItem } from '@nuxt/ui'
 
-// Classes given to the menu go to the element it wraps.
+// Les classes données au menu vont à l'élément qu'il enveloppe.
 defineOptions({ inheritAttrs: false })
 
 const store = useTierlistStore()
 
-/** Item under the pointer when the context menu was opened; null on empty space. */
+/** Œuvre sous le pointeur à l'ouverture du menu contextuel ; null sur un espace vide. */
 const menuItemId = ref<string | null>(null)
 
 function onContextMenu(event: MouseEvent) {

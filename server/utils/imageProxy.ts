@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { isProxyAllowed } from '#shared/utils/images'
 
-/** Raster formats only: an SVG served from our origin could run scripts. */
+/** Formats matriciels seulement : un SVG servi par notre site pourrait exécuter des scripts. */
 const ALLOWED_IMAGE_TYPES: readonly string[] = [
   'image/jpeg',
   'image/png',
@@ -30,9 +30,10 @@ export interface CachedImageMeta {
 }
 
 /**
- * The URL `/api/img` fetches and caches for `raw`, or null when it may not fetch it. The query
- * string and fragment are dropped: the image CDNs ignore them, and each variant would otherwise be
- * one more copy of the same image on disk. The URL parser lower-cases the host.
+ * L'adresse que `/api/img` télécharge et garde pour `raw`, ou null quand elle n'en a pas le droit.
+ * Les paramètres et le fragment sont retirés : les CDN d'images les ignorent, et chaque variante
+ * serait sinon une copie de plus de la même image sur le disque. L'analyse de l'adresse met l'hôte
+ * en minuscules.
  */
 export function canonicalImageUrl(raw: string): string | null {
   if (!isProxyAllowed(raw)) return null

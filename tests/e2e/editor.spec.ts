@@ -26,7 +26,7 @@ test('drags covers from Unranked into tiers and reorders them', async ({ page })
   await expect(page.locator('#unranked-heading')).toContainText('(11)')
   await expect(page.locator('[data-item-id]')).toHaveCount(12)
 
-  // Drop the second cover before the first one (left edge of the tier).
+  // Dépose la deuxième couverture avant la première (bord gauche du tier).
   await dragWithMouse(page, card(page, second), card(page, first), { x: 5, y: 50 })
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([second, first])
   await expect(page.locator('[data-item-id]')).toHaveCount(12)
@@ -100,7 +100,7 @@ test('edits, adds and deletes tiers', async ({ page }) => {
   await page.locator('#add-tier').click()
   await expect.poll(() => tierLabels(page)).toEqual(['S', 'B', 'C', 'D', 'F', 'New'])
 
-  // Added from a tier, above or below it, and renamed whenever.
+  // Tier ajouté depuis un autre, au-dessus ou au-dessous, et renommé à tout moment.
   await action(await openTierEditor(page, 0), 'add-above').click()
   await expect.poll(() => tierLabels(page)).toEqual(['New', 'S', 'B', 'C', 'D', 'F', 'New'])
   await (await openTierEditor(page, 0)).locator('input[type="text"]').fill('God tier')
@@ -120,7 +120,7 @@ test('moves a tier by dragging its handle, with its covers', async ({ page }) =>
   expect(await itemIds(tier(page, 0))).toEqual([a])
   await expect(page.locator('#announcement')).toHaveText('Tier C is now 1 of 6')
 
-  // The arrows do the same from the keyboard.
+  // Les flèches font la même chose au clavier.
   await action(page.locator('[data-tier-id]').first(), 'move-down').click()
   await expect.poll(() => tierLabels(page)).toEqual(['S', 'C', 'A', 'B', 'D', 'F'])
 })
@@ -144,11 +144,12 @@ test('exports a PNG with the covers drawn on it', async ({ page }) => {
   ])
   expect(download.suggestedFilename()).toBe('light-novels-sample.png')
   const png = await readFile((await download.path())!)
-  // 5 covers per line (minimum), medium covers, 6 tiers, scale 2 — see computeExportLayout.
+  // 5 couvertures par ligne (minimum), couvertures moyennes, 6 tiers, échelle 2 : voir
+  // computeExportLayout.
   expect(pngSize(png)).toEqual({ width: (32 + 100 + 5 * 80) * 2, height: 795 * 2 })
   await expect(toasts(page)).toHaveCount(0)
 
-  // Decode the exported image in the browser and read a pixel inside the first S cover.
+  // Décode l'image exportée dans le navigateur et lit un pixel de la première couverture du tier S.
   const pixel = await page.evaluate(async (base64) => {
     const image = new Image()
     image.src = `data:image/png;base64,${base64}`
@@ -180,7 +181,8 @@ test('exports a lighter JPEG from the Share menu', async ({ page }) => {
   const jpeg = await readFile((await download.path())!)
   expect(jpeg.subarray(0, 3)).toEqual(Buffer.from([0xFF, 0xD8, 0xFF]))
 
-  // Same size as the PNG, and the first S cover is still there (JPEG is lossy: close enough).
+  // Même taille que le PNG, et la première couverture du tier S y est (le JPEG perd un peu : à peu
+  // près la même couleur).
   const { width, height, pixel } = await page.evaluate(async (base64) => {
     const image = new Image()
     image.src = `data:image/jpeg;base64,${base64}`

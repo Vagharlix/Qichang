@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Titles of works, as links to their pages when they have one: "A, B and C", "A, B, C and 4 more". */
+/**
+ * Titres d'œuvres, avec un lien vers leur page quand elles en ont une : « A, B and C », « A, B, C
+ * and 4 more ».
+ */
 const props = withDefaults(defineProps<{
   works: { title: string, url: string | null }[]
   max?: number

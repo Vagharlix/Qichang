@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Keep exactly one root element and no root-level comment (see TierItemCard).
+// Garder un seul élément racine et aucun commentaire à la racine (voir TierItemCard).
 import type { SearchResult } from '#shared/types/search'
 import { refKey } from '#shared/utils/sources'
 import { focusSibling } from '~/utils/focus'
@@ -14,7 +14,7 @@ const previewed = computed(() => store.candidate === props.result)
 const label = computed(() => [title.value, meta.value, props.inList ? 'already in your list' : ''].filter(Boolean).join(', '))
 const imageFailed = ref(false)
 
-/** 1-9 → add to tier n, 0 → add to Unranked, Enter/Space → preview, arrows → neighbours. */
+/** 1-9 → ajouter au tier n, 0 → ajouter à Unranked, Entrée/Espace → aperçu, flèches → voisins. */
 function onKeydown(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   const target = event.currentTarget as HTMLElement

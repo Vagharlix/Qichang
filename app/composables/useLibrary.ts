@@ -2,7 +2,7 @@ import { liveQuery } from 'dexie'
 import { useDb } from '~/utils/db'
 import { summarizeList, type ListSummary } from '~/utils/library'
 
-/** Live summaries of the saved lists, most recently changed first. */
+/** Résumés à jour des listes enregistrées, les dernières modifiées d'abord. */
 export function useLibrary() {
   const lists = ref<ListSummary[] | null>(null)
   const error = ref<Error | null>(null)
