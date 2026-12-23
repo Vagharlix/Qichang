@@ -28,25 +28,26 @@ async function settle(page, ms = 1500) {
 
 async function newList(page, category, title) {
   await page.goto(`${BASE_URL}/lists`)
-  await page.getByRole('button', { name: 'New tierlist' }).first().click()
-  await page.getByText(category, { exact: true }).click()
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('button', { name: 'Create' }).click()
+  await page.locator('#new-list').click()
+  await page.locator(`#new-list-form [role="radio"][value="${category}"]`).click()
+  await page.locator('#new-list-title').fill(title)
+  await page.locator('[form="new-list-form"]').click()
   await page.waitForURL(/\/lists\/[\w-]+$/)
 }
 
 async function importMal(page, { screenshot } = {}) {
-  await page.getByRole('button', { name: 'Import list' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('radio', { name: 'MyAnimeList' }).click()
-  await dialog.getByTestId('mal-file').setInputFiles({ name: 'animelist.xml', mimeType: 'text/xml', buffer: Buffer.from(MAL_EXPORT) })
-  await dialog.getByRole('button', { name: 'Read the list' }).click()
-  await dialog.getByTestId('import-review').waitFor({ timeout: 60_000 })
-  await dialog.getByText('In tiers, by score').click()
-  if (screenshot) await screenshot(dialog)
-  await dialog.getByRole('button', { name: /^Add \d+ works$/ }).click()
+  await page.locator('#open-import').click()
+  await page.locator('#import-form [role="radio"][value="mal"]').click()
+  await page.locator('#mal-file').setInputFiles({ name: 'animelist.xml', mimeType: 'text/xml', buffer: Buffer.from(MAL_EXPORT) })
+  await page.locator('[form="import-form"]').click()
+  await page.locator('#import-review').waitFor({ timeout: 60_000 })
+  await page.locator('#import-review [role="radio"][value="score"]').click()
+  if (screenshot) await screenshot(page.getByRole('dialog'))
+  await page.locator('#import-confirm').click()
   // Let the "works imported" notification go away before the next screenshot.
-  await page.locator('[data-slot="title"]').filter({ hasText: 'imported' }).waitFor({ state: 'hidden', timeout: 15_000 })
+  const toast = page.locator('[data-slot="viewport"] [data-slot="title"]')
+  await toast.waitFor()
+  await toast.waitFor({ state: 'hidden', timeout: 15_000 })
   await settle(page)
 }
 
@@ -62,7 +63,7 @@ const browser = await chromium.launch()
 const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1.5, colorScheme: 'light' })
 const page = await desktop.newPage()
 
-await newList(page, 'Anime', 'Anime I have finished')
+await newList(page, 'anime', 'Anime I have finished')
 await importMal(page, { screenshot: dialog => shot(dialog, 'import.jpg') })
 await page.locator('[data-tier-id]').first().locator('[data-item-id]').first().click()
 await settle(page)
@@ -71,7 +72,7 @@ await shot(page, 'hero.jpg')
 
 // Export the image, then show it at a readable size.
 const download = page.waitForEvent('download')
-await page.getByRole('button', { name: 'Export image' }).click()
+await page.locator('#export-image').click()
 const png = await readFile(await (await download).path())
 const viewer = await desktop.newPage()
 await viewer.setContent(`<body style="margin:0;background:#fff"><img id="png" style="width:1000px;display:block" src="data:image/png;base64,${png.toString('base64')}"></body>`)
@@ -79,22 +80,22 @@ await viewer.waitForTimeout(500)
 await shot(viewer.locator('#png'), 'export.jpg')
 await viewer.close()
 
-await newList(page, 'Light novel / Web novel', 'Light novels')
-await page.getByRole('searchbox').fill('apothecary diaries')
-await page.getByTestId('search-results').waitFor({ timeout: 30_000 })
+await newList(page, 'novel', 'Light novels')
+await page.locator('#search-terms').fill('apothecary diaries')
+await page.locator('#search-results').waitFor({ timeout: 30_000 })
 await settle(page, 2500)
 await page.locator('[data-result]').first().click()
 await settle(page)
 await page.setViewportSize({ width: 1280, height: 700 })
 await shot(page, 'search.jpg')
 await page.setViewportSize({ width: 1280, height: 900 })
-await page.getByRole('group', { name: 'Add to' }).getByRole('button', { name: 'S', exact: true }).click()
-for (const [terms, tier] of [['mushoku tensei', 'A'], ['spice and wolf', 'A'], ['overlord', 'B']]) {
-  await page.getByRole('searchbox').fill(terms)
+await page.locator('#preview [data-move-to]').first().click()
+for (const [terms, tier] of [['mushoku tensei', 1], ['spice and wolf', 1], ['overlord', 2]]) {
+  await page.locator('#search-terms').fill(terms)
   await page.locator('[data-result]').first().waitFor({ timeout: 30_000 })
   await settle(page, 2000)
   await page.locator('[data-result]').first().click()
-  await page.getByRole('group', { name: 'Add to' }).getByRole('button', { name: tier, exact: true }).click()
+  await page.locator('#preview [data-move-to]').nth(tier).click()
 }
 await settle(page)
 

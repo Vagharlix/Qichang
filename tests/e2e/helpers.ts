@@ -1,5 +1,6 @@
 import { deflateSync, crc32 } from 'node:zlib'
 import { expect, type Locator, type Page } from '@playwright/test'
+import type { Category } from '../../shared/types/tierlist'
 
 /** Minimal RGB PNG of a single colour, so tests never download real covers. */
 export function solidPng(width: number, height: number, [r, g, b]: [number, number, number]): Buffer {
@@ -62,18 +63,33 @@ export async function routeCovers(page: Page, failing: string[] = []) {
 /** Create the sample list from the empty library and open it. */
 export async function openSample(page: Page) {
   await page.goto('/lists')
-  await page.getByRole('button', { name: 'Try the sample' }).click()
+  await page.locator('#try-sample').click()
   await expect(page).toHaveURL(/\/lists\/[\w-]+$/)
   await expect(page.locator('#unranked-heading')).toContainText('(12)')
 }
 
+/** Crée une liste vide depuis la bibliothèque ; l'éditeur l'ouvre. */
+export async function newList(page: Page, category: Category, title = '') {
+  await page.goto('/lists')
+  await page.locator('#new-list').click()
+  await page.locator(`#new-list-form [role="radio"][value="${category}"]`).click()
+  await page.locator('#new-list-title').fill(title)
+  await page.locator('[form="new-list-form"]').click()
+  await expect(page).toHaveURL(/\/lists\/[\w-]+$/)
+}
+
 /** Wait until the autosave has written the latest change to IndexedDB. */
 export async function waitForSave(page: Page) {
-  await expect(page.getByTestId('save-state')).toHaveText('Saved')
+  await expect(page.locator('#save-state')).toHaveAttribute('data-state', 'saved')
 }
 
 export const tier = (page: Page, index: number) => page.locator('[data-tier-id]').nth(index).locator('[data-container]')
 export const unranked = (page: Page) => page.locator('[data-container="unranked"]')
+/** Une œuvre de la liste, où qu'elle soit. */
+export const card = (page: Page, id: string | undefined) => page.locator(`[data-item-id="${id}"]`)
+/** Le bouton d'une ligne de tier, d'une carte de la bibliothèque ou d'un menu. */
+export const action = (scope: Page | Locator, name: string) => scope.locator(`[data-action="${name}"]`)
+export const tierLabels = (page: Page) => action(page, 'edit-tier').allInnerTexts()
 
 export async function itemIds(container: Locator): Promise<string[]> {
   return container.locator('[data-item-id]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.itemId!))
@@ -98,10 +114,5 @@ export async function dragWithMouse(page: Page, source: Locator, target: Locator
   await page.mouse.up()
 }
 
-/**
- * A toast with this title. Reka also copies toast text into a hidden live region, so a plain
- * getByText() can match twice.
- */
-export function toastTitle(page: Page, text: string | RegExp) {
-  return page.locator('[data-slot="title"]').filter({ hasText: text })
-}
+/** Les titres des messages affichés brièvement (Reka les recopie aussi dans une zone cachée). */
+export const toasts = (page: Page) => page.locator('[data-slot="viewport"] [data-slot="title"]')

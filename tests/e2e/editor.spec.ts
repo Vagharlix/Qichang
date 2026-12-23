@@ -1,22 +1,33 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
-import { COVER_RGB, dragWithMouse, itemIds, openSample, routeCovers, tier, toastTitle, unranked } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { action, card, COVER_RGB, dragWithMouse, itemIds, openSample, routeCovers, tier, tierLabels, toasts, unranked } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await routeCovers(page)
 })
 
+async function tierId(page: Page, index: number) {
+  return (await page.locator('[data-tier-id]').nth(index).getAttribute('data-tier-id'))!
+}
+
+/** Ouvre l'éditeur d'un tier. Celui d'un autre tier peut encore être en train de disparaître. */
+async function openTierEditor(page: Page, index: number) {
+  const id = await tierId(page, index)
+  await action(page.locator(`[data-tier-id="${id}"]`), 'edit-tier').click()
+  return page.locator(`[data-tier-editor="${id}"]`)
+}
+
 test('drags covers from Unranked into tiers and reorders them', async ({ page }) => {
   await openSample(page)
   const [first, second] = await itemIds(unranked(page))
 
-  await dragWithMouse(page, page.locator(`[data-item-id="${first}"]`), tier(page, 0))
+  await dragWithMouse(page, card(page, first), tier(page, 0))
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([first])
   await expect(page.locator('#unranked-heading')).toContainText('(11)')
   await expect(page.locator('[data-item-id]')).toHaveCount(12)
 
   // Drop the second cover before the first one (left edge of the tier).
-  await dragWithMouse(page, page.locator(`[data-item-id="${second}"]`), page.locator(`[data-item-id="${first}"]`), { x: 5, y: 50 })
+  await dragWithMouse(page, card(page, second), card(page, first), { x: 5, y: 50 })
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([second, first])
   await expect(page.locator('[data-item-id]')).toHaveCount(12)
 })
@@ -24,19 +35,19 @@ test('drags covers from Unranked into tiers and reorders them', async ({ page })
 test('moves covers with the keyboard and keeps the focus on them', async ({ page }) => {
   await openSample(page)
   const [a, b] = await itemIds(unranked(page))
-  const item = page.locator(`[data-item-id="${a}"]`)
+  const item = card(page, a)
 
   await item.focus()
   await page.keyboard.press('2')
   await expect.poll(() => itemIds(tier(page, 1))).toEqual([a])
   await expect(item).toBeFocused()
-  await expect(page.locator('[aria-live="polite"]')).toContainText('tier A, position 1')
+  await expect(page.locator('#announcement')).toContainText('tier A, position 1')
 
   await page.keyboard.press('Alt+ArrowUp')
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
   await expect(item).toBeFocused()
 
-  await page.locator(`[data-item-id="${b}"]`).focus()
+  await card(page, b).focus()
   await page.keyboard.press('1')
   await page.keyboard.press('Alt+ArrowLeft')
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([b, a])
@@ -45,79 +56,73 @@ test('moves covers with the keyboard and keeps the focus on them', async ({ page
   await expect.poll(() => itemIds(unranked(page)).then(ids => ids.at(-1))).toBe(b)
 
   await page.keyboard.press('Delete')
-  await expect(page.locator(`[data-item-id="${b}"]`)).toHaveCount(0)
+  await expect(card(page, b)).toHaveCount(0)
   await expect(page.locator('#unranked-heading')).toContainText('(10)')
 })
 
 test('moves a cover from the context menu and the details panel', async ({ page }) => {
   await openSample(page)
   const [a] = await itemIds(unranked(page))
-  const item = page.locator(`[data-item-id="${a}"]`)
+  const item = card(page, a)
 
   await item.click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Move to' }).hover()
-  await page.getByRole('menuitem', { name: /^C\s*4$/ }).click()
+  await page.locator('[role="menuitem"][aria-haspopup="menu"]').hover()
+  await page.locator(`[role="menuitem"][data-move-to="${await tierId(page, 3)}"]`).click()
   await expect.poll(() => itemIds(tier(page, 3))).toEqual([a])
 
   await item.click()
-  const details = page.getByRole('region', { name: 'Selected work' })
+  const details = page.locator('#preview')
+  await expect(details).toHaveAttribute('data-kind', 'item')
   await expect(details.getByRole('heading')).toHaveText('Classroom of the Elite')
-  await expect(details.getByRole('link', { name: /View on AniList/ })).toHaveAttribute('href', 'https://anilist.co/manga/94970')
-  await details.getByRole('button', { name: 'F', exact: true }).click()
+  await expect(details.locator('a[href="https://anilist.co/manga/94970"]')).toBeVisible()
+  await details.locator(`[data-move-to="${await tierId(page, 5)}"]`).click()
   await expect.poll(() => itemIds(tier(page, 5))).toEqual([a])
 })
 
 test('edits, adds and deletes tiers', async ({ page }) => {
   await openSample(page)
   const [a] = await itemIds(unranked(page))
-  await page.locator(`[data-item-id="${a}"]`).focus()
+  await card(page, a).focus()
   await page.keyboard.press('2')
 
-  await page.getByRole('button', { name: 'Edit tier A' }).click()
-  await page.getByRole('textbox', { name: 'Label' }).fill('Great')
-  await page.getByRole('button', { name: 'Colour #7f7fff' }).click()
+  const second = page.locator(`[data-tier-id="${await tierId(page, 1)}"]`)
+  const editor = await openTierEditor(page, 1)
+  await editor.locator('input[type="text"]').fill('Great')
+  await editor.locator('[data-color="#7f7fff"]').click()
   await page.keyboard.press('Escape')
-  const label = page.getByRole('button', { name: 'Edit tier Great' })
-  await expect(label).toHaveCSS('background-color', 'rgb(127, 127, 255)')
+  await expect(action(second, 'edit-tier')).toHaveText('Great')
+  await expect(action(second, 'edit-tier')).toHaveCSS('background-color', 'rgb(127, 127, 255)')
 
-  await label.click()
-  await page.getByRole('button', { name: 'Delete tier' }).click()
+  await action(await openTierEditor(page, 1), 'delete-tier').click()
   await expect(page.locator('[data-tier-id]')).toHaveCount(5)
   await expect.poll(() => itemIds(unranked(page)).then(ids => ids.at(-1))).toBe(a)
 
-  await page.getByRole('button', { name: 'Add tier' }).click()
-  await expect(page.locator('[data-tier-id]')).toHaveCount(6)
-  await expect(page.getByRole('button', { name: 'Edit tier New' })).toBeVisible()
+  await page.locator('#add-tier').click()
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'B', 'C', 'D', 'F', 'New'])
 
   // Added from a tier, above or below it, and renamed whenever.
-  await page.getByRole('button', { name: 'Edit tier S' }).click()
-  await page.getByRole('button', { name: 'Add above' }).click()
-  await expect(page.locator('[data-tier-id]')).toHaveCount(7)
-  const labels = () => page.locator('[data-tier-id] button[aria-label^="Edit tier"]').allInnerTexts()
-  await expect.poll(labels).toEqual(['New', 'S', 'B', 'C', 'D', 'F', 'New'])
-  await page.getByRole('button', { name: 'Edit tier New' }).first().click()
-  // The popover of S may still be fading out.
-  await page.getByRole('dialog', { name: 'Edit tier New' }).getByRole('textbox', { name: 'Label' }).fill('God tier')
+  await action(await openTierEditor(page, 0), 'add-above').click()
+  await expect.poll(() => tierLabels(page)).toEqual(['New', 'S', 'B', 'C', 'D', 'F', 'New'])
+  await (await openTierEditor(page, 0)).locator('input[type="text"]').fill('God tier')
   await page.keyboard.press('Escape')
-  await expect.poll(labels).toEqual(['God tier', 'S', 'B', 'C', 'D', 'F', 'New'])
+  await expect.poll(() => tierLabels(page)).toEqual(['God tier', 'S', 'B', 'C', 'D', 'F', 'New'])
 })
 
 test('moves a tier by dragging its handle, with its covers', async ({ page }) => {
   await openSample(page)
   const [a] = await itemIds(unranked(page))
-  await page.locator(`[data-item-id="${a}"]`).focus()
+  await card(page, a).focus()
   await page.keyboard.press('4')
 
   const handle = page.locator('[data-tier-id]').nth(3).locator('.tier-handle')
   await dragWithMouse(page, handle, page.locator('[data-tier-id]').first(), { x: 10, y: 5 })
-  const labels = () => page.locator('[data-tier-id] button[aria-label^="Edit tier"]').allInnerTexts()
-  await expect.poll(labels).toEqual(['C', 'S', 'A', 'B', 'D', 'F'])
+  await expect.poll(() => tierLabels(page)).toEqual(['C', 'S', 'A', 'B', 'D', 'F'])
   expect(await itemIds(tier(page, 0))).toEqual([a])
-  await expect(page.getByText('Tier C is now 1 of 6')).toBeAttached()
+  await expect(page.locator('#announcement')).toHaveText('Tier C is now 1 of 6')
 
   // The arrows do the same from the keyboard.
-  await page.getByRole('button', { name: 'Move tier C down' }).click()
-  await expect.poll(labels).toEqual(['S', 'C', 'A', 'B', 'D', 'F'])
+  await action(page.locator('[data-tier-id]').first(), 'move-down').click()
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'C', 'A', 'B', 'D', 'F'])
 })
 
 function pngSize(png: Buffer) {
@@ -129,19 +134,19 @@ test('exports a PNG with the covers drawn on it', async ({ page }) => {
   await openSample(page)
   const ids = await itemIds(unranked(page))
   for (const [index, key] of ['1', '1', '1', '2'].entries()) {
-    await page.locator(`[data-item-id="${ids[index]}"]`).focus()
+    await card(page, ids[index]).focus()
     await page.keyboard.press(key)
   }
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export image' }).click(),
+    page.locator('#export-image').click(),
   ])
   expect(download.suggestedFilename()).toBe('light-novels-sample.png')
   const png = await readFile((await download.path())!)
   // 5 covers per line (minimum), medium covers, 6 tiers, scale 2 — see computeExportLayout.
   expect(pngSize(png)).toEqual({ width: (32 + 100 + 5 * 80) * 2, height: 795 * 2 })
-  await expect(toastTitle(page, /could not be loaded/)).toHaveCount(0)
+  await expect(toasts(page)).toHaveCount(0)
 
   // Decode the exported image in the browser and read a pixel inside the first S cover.
   const pixel = await page.evaluate(async (base64) => {
@@ -161,13 +166,13 @@ test('exports a PNG with the covers drawn on it', async ({ page }) => {
 test('exports a lighter JPEG from the Share menu', async ({ page }) => {
   await openSample(page)
   const [first] = await itemIds(unranked(page))
-  await page.locator(`[data-item-id="${first}"]`).focus()
+  await card(page, first).focus()
   await page.keyboard.press('1')
 
-  await page.getByRole('button', { name: 'Share' }).click()
+  await page.locator('#share').click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('menuitem', { name: /Image, smaller file \(\.jpg\)/ }).click(),
+    page.locator('[data-share="jpg"]').click(),
   ])
   expect(download.suggestedFilename()).toBe('light-novels-sample.jpg')
   const jpeg = await readFile((await download.path())!)
@@ -194,12 +199,12 @@ test('draws a placeholder and warns when a cover cannot be loaded', async ({ pag
   await routeCovers(page, ['i409427.png'])
   await openSample(page)
 
-  await page.getByRole('switch', { name: 'Include unranked' }).click()
+  await page.locator('#include-unranked').click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export image' }).click(),
+    page.locator('#export-image').click(),
   ])
   const png = await readFile((await download.path())!)
   expect(pngSize(png).width).toBe((32 + 100 + 10 * 80) * 2)
-  await expect(toastTitle(page, '1 cover could not be loaded')).toBeVisible()
+  await expect(toasts(page)).toHaveText(/^1 /)
 })
