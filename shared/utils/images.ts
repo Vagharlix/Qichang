@@ -1,18 +1,13 @@
-/**
- * Cover image hosts.
- *
- * Measured on 2026-12-03: the AniList and MAL CDNs send CORS headers, so their images can be
- * drawn on a <canvas> and exported. MangaUpdates and RanobeDB do not, so their images go
- * through our own `/api/img` proxy.
- */
-export const DIRECT_CORS_HOSTS: readonly string[] = ['s4.anilist.co', 'cdn.myanimelist.net']
+import { SOURCES } from './sources'
 
-const PROXY_ALLOWED_HOSTS: readonly string[] = [
-  ...DIRECT_CORS_HOSTS,
-  'cdn.mangaupdates.com',
-  'images.ranobedb.org',
-  'media.kitsu.app',
-]
+/**
+ * Hôtes des couvertures (registre des sources). Mesuré le 2026-12-03 : ceux d'AniList et de
+ * MyAnimeList envoient les en-têtes CORS, donc leurs images se dessinent sur un <canvas> ; celles
+ * des autres passent par notre route `/api/img`.
+ */
+const COVER_HOSTS = Object.values(SOURCES).flatMap(source => source.covers ?? [])
+export const DIRECT_CORS_HOSTS: readonly string[] = COVER_HOSTS.filter(covers => covers.cors).map(covers => covers.host)
+const PROXY_ALLOWED_HOSTS: readonly string[] = COVER_HOSTS.map(covers => covers.host)
 
 const IMAGE_PROXY_PATH = '/api/img'
 

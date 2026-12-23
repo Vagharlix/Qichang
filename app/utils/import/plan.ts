@@ -4,7 +4,7 @@
  * works by their score.
  */
 import type { Category, MediaSummary, TierList } from '#shared/types/tierlist'
-import { createWorkIndex } from '../search/merge'
+import { createWorkIndex, workKeys } from '../search/merge'
 import { CATEGORY_LABELS } from '../tierPresets'
 
 export type ImportStatus = 'completed' | 'current' | 'paused' | 'dropped' | 'planning'
@@ -114,7 +114,7 @@ export function planImport(list: TierList, entries: ImportEntry[], options: Impo
       counts.filteredOut++
       continue
     }
-    const keys = [entry.media.ref, ...entry.media.crossRefs].map(ref => `${ref.provider}:${ref.id}`)
+    const keys = workKeys(entry.media)
     if (keys.some(key => seen.has(key)) || existing.find(entry.media)) {
       counts.alreadyInList++
       continue

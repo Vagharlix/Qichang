@@ -1,8 +1,9 @@
 import type { SearchResult } from '#shared/types/search'
 import type { Category } from '#shared/types/tierlist'
-import { PROVIDER_NAMES } from '~/utils/providers'
+import { SOURCES, sourcesFor, type SearchSource } from '#shared/utils/sources'
 import { mergeResults } from '~/utils/search/merge'
-import { searchSource, sourceErrorMessage, sourcesFor, type SearchSource } from '~/utils/search/sources'
+import { sourceErrorMessage } from '~/utils/search/request'
+import { searchSource } from '~/utils/search/sources'
 
 /** Recent answers per source, shared by every search box: AniList allows few requests a minute. */
 const cache = new Map<string, SearchResult[]>()
@@ -64,7 +65,7 @@ export function useWorkSearch(category: MaybeRefOrGetter<Category>) {
       }
       catch (error) {
         if (current.signal.aborted) return
-        failures.push(sourceErrorMessage(PROVIDER_NAMES[source], error))
+        failures.push(sourceErrorMessage(SOURCES[source].name, error))
       }
       finally {
         if (!current.signal.aborted) {

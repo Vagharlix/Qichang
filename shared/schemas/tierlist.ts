@@ -3,15 +3,15 @@
  * IndexedDB (written by an older or newer version of the app) and imported JSON files.
  */
 import { z } from 'zod'
-import type { TierList } from '../types/tierlist'
+import type { ProviderId, TierList } from '../types/tierlist'
 import { isDataCover, isProxyAllowed } from '../utils/images'
+import { SOURCES } from '../utils/sources'
 
 // No `new Function`: the Content-Security-Policy forbids it, and Zod would try it once (and log a
 // violation) before falling back to this mode anyway.
 z.config({ jitless: true })
 
 const CATEGORIES = ['anime', 'manga', 'manhwa', 'novel'] as const
-const PROVIDERS = ['anilist', 'mal', 'mangaupdates', 'ranobedb', 'kitsu', 'custom'] as const
 
 /** Generous limits: they only exist to refuse absurd files before they reach the UI. */
 const LIMITS = {
@@ -36,7 +36,7 @@ const coverUrl = z.string().transform((value) => {
 })
 
 const externalRef = z.object({
-  provider: z.enum(PROVIDERS),
+  provider: z.enum(Object.keys(SOURCES) as ProviderId[]),
   id: text(100).min(1),
 })
 

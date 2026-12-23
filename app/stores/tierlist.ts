@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { SearchResult } from '#shared/types/search'
 import type { MediaSummary, Tier, TierList } from '#shared/types/tierlist'
 import { parseTierList } from '#shared/schemas/tierlist'
+import { plural } from '#shared/utils/text'
 import { plainList, useDb } from '~/utils/db'
 import { loadDetails, rememberDetails } from '~/utils/details'
 import { newId } from '~/utils/ids'
@@ -211,9 +212,8 @@ export const useTierlistStore = defineStore('tierlist', () => {
     }
     const item = list.value.items[itemId]
     if (!details || !item) return
-    const known = new Set(ops.mediaKeys(item.media))
-    const extra = details.crossRefs.filter(ref => !known.has(`${ref.provider}:${ref.id}`)
-      && !item.media.crossRefs.some(other => other.provider === ref.provider) && ref.provider !== item.media.ref.provider)
+    const known = new Set([item.media.ref, ...item.media.crossRefs].map(ref => ref.provider))
+    const extra = details.crossRefs.filter(ref => !known.has(ref.provider))
     if (!extra.length) return
     item.media.crossRefs.push(...extra.map(ref => ({ ...ref })))
     // The new ids can reveal that the work was already there under another source.
@@ -236,7 +236,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
       added++
       if (tierId) ops.moveItem(list.value, result.item.id, tierId)
     }
-    announcement.value = `${added} ${added === 1 ? 'work' : 'works'} imported`
+    announcement.value = `${plural(added, 'work')} imported`
     return added
   }
 

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { ItemSize, TitleLanguage } from '#shared/types/tierlist'
+import { plural } from '#shared/utils/text'
+import { downloadBlob, fileNameFor, formatBytes } from '~/utils/download'
 import { downloadListCsv, downloadListJson } from '~/utils/exportFile'
 import type { ExportFormat } from '~/utils/exportImage'
-import { downloadBlob, exportTierListImage, FILE_EXTENSIONS, fileNameFor, formatBytes } from '~/utils/exportImage'
+import { exportTierListImage, FILE_EXTENSIONS } from '~/utils/exportImage'
 import { CATEGORY_LABELS } from '~/utils/tierPresets'
 
 const route = useRoute()
@@ -65,7 +67,7 @@ async function exportImage(format: ExportFormat = 'auto') {
     }
     if (result.missingCovers) {
       toast.add({
-        title: `${result.missingCovers} cover${result.missingCovers > 1 ? 's' : ''} could not be loaded`,
+        title: `${plural(result.missingCovers, 'cover')} could not be loaded`,
         description: 'They are drawn as a coloured box with the title.',
         color: 'warning',
       })

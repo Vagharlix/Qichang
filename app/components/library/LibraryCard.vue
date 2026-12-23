@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
+import { plural } from '#shared/utils/text'
 import type { ListSummary } from '~/utils/library'
 import { CATEGORY_LABELS } from '~/utils/tierPresets'
 
@@ -42,7 +43,7 @@ const menu = computed<DropdownMenuItem[][]>(() => [
           {{ CATEGORY_LABELS[summary.category] }}
         </p>
         <p class="text-xs text-muted">
-          {{ summary.itemCount }} {{ summary.itemCount === 1 ? 'work' : 'works' }} · {{ summary.rankedCount }} ranked · updated {{ updated }}
+          {{ plural(summary.itemCount, 'work') }} · {{ summary.rankedCount }} ranked · updated {{ updated }}
         </p>
       </div>
       <UDropdownMenu :items="menu" :content="{ align: 'end' }">

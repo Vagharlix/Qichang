@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newId } from '../../app/utils/ids'
-import { sourceUrl } from '../../app/utils/providers'
+import { sourceNames, sourcesFor, sourceUrl } from '../../shared/utils/sources'
 import { nextTierColor, readableTextColor, TIER_PALETTE } from '../../app/utils/tierPresets'
 
 describe('newId', () => {
@@ -34,6 +34,23 @@ describe('tier colours', () => {
     expect(nextTierColor(TIER_PALETTE.at(-1))).toBe(TIER_PALETTE[0])
     expect(nextTierColor('#123456')).toBe(TIER_PALETTE[0])
     expect(nextTierColor(undefined)).toBe(TIER_PALETTE[0])
+  })
+})
+
+describe('sourcesFor', () => {
+  it('gives the sources of a category, best first', () => {
+    expect(sourcesFor('anime')).toEqual(['anilist', 'kitsu'])
+    expect(sourcesFor('manga')).toEqual(['anilist', 'mangaupdates'])
+    expect(sourcesFor('manhwa')).toEqual(['anilist', 'mangaupdates'])
+    expect(sourcesFor('novel')).toEqual(['anilist', 'ranobedb', 'mangaupdates'])
+  })
+})
+
+describe('sourceNames', () => {
+  it('lists the sources in a sentence', () => {
+    expect(sourceNames(['anilist'])).toBe('AniList')
+    expect(sourceNames(['anilist', 'ranobedb', 'mangaupdates'])).toBe('AniList, RanobeDB and MangaUpdates')
+    expect(sourceNames(['anilist', 'kitsu'], 'or')).toBe('AniList or Kitsu')
   })
 })
 

@@ -5,7 +5,7 @@
  */
 import type { TierItem, TierList } from '#shared/types/tierlist'
 import { coverSrc, isCanvasSafe } from '#shared/utils/images'
-import { PROVIDER_NAMES } from './providers'
+import { SOURCES } from '#shared/utils/sources'
 import { ITEM_SIZES, readableTextColor } from './tierPresets'
 import { displayTitle } from './tierlistOps'
 
@@ -57,13 +57,6 @@ export async function encodeExport(
   if (format === 'png' || png.size <= AUTO_PNG_MAX_BYTES) return { blob: png, format: 'png' }
   const jpeg = await encode('image/jpeg', JPEG_QUALITY)
   return jpeg.size < png.size ? { blob: jpeg, format: 'jpeg', pngBytes: png.size } : { blob: png, format: 'png' }
-}
-
-/** "820 KB", "7.9 MB", "44 MB". */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1000 * 1000) return `${Math.max(1, Math.round(bytes / 1000))} KB`
-  const mb = bytes / (1000 * 1000)
-  return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`
 }
 
 const FONT = '"Inter Variable", ui-sans-serif, system-ui, sans-serif'
@@ -125,7 +118,7 @@ export function computeExportLayout(list: TierList, options: Pick<ImageExportOpt
 
   const providers = new Set(rows.flatMap(row => row.items.map(item => item.media.ref.provider)))
   providers.delete('custom')
-  const names = [...providers].map(p => PROVIDER_NAMES[p]).sort((a, b) => a.localeCompare(b))
+  const names = [...providers].map(provider => SOURCES[provider].name).sort((a, b) => a.localeCompare(b))
   const credits = names.length ? `Data and covers: ${names.join(', ')}` : ''
 
   return {
@@ -329,21 +322,4 @@ export async function exportTierListImage(list: TierList, options: ImageExportOp
   // cross-origin image slipped through without CORS.
   const encoded = await encodeExport((type, quality) => canvasToBlob(canvas, type, quality), options.format ?? 'auto')
   return { ...encoded, width: canvas.width, height: canvas.height, missingCovers }
-}
-
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
-
-export function fileNameFor(title: string, extension: string): string {
-  const slug = title.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
-  return `${slug || 'tierlist'}.${extension}`
 }

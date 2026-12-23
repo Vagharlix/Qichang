@@ -1,39 +1,9 @@
 <script setup lang="ts">
+import { SOURCES } from '#shared/utils/sources'
+
 useHead({ title: 'About · TierMaker' })
 
-const sources: { name: string, url: string, use: string, terms: string, termsLabel?: string }[] = [
-  {
-    name: 'AniList',
-    url: 'https://anilist.co',
-    use: 'Anime, manga, manhwa, manhua and light novel search, details and covers; import of public AniList lists.',
-    terms: 'https://docs.anilist.co/guide/terms-of-use',
-  },
-  {
-    name: 'Kitsu',
-    url: 'https://kitsu.app',
-    use: 'Anime search, details and covers, for the works AniList does not list separately (prologues, split seasons…); works of MyAnimeList exports that AniList lacks.',
-    terms: 'https://hummingbird-me.github.io/api-docs/',
-    termsLabel: 'API',
-  },
-  {
-    name: 'MangaUpdates',
-    url: 'https://www.mangaupdates.com',
-    use: 'Manga, manhwa, manhua and web novel search, details and covers; works of MyAnimeList exports that AniList and Kitsu lack.',
-    terms: 'https://api.mangaupdates.com',
-  },
-  {
-    name: 'RanobeDB',
-    url: 'https://ranobedb.org',
-    use: 'Light novel search, details and covers. Data under the Open Database License (ODbL), used for non-commercial purposes.',
-    terms: 'https://ranobedb.org/about',
-  },
-  {
-    name: 'MyAnimeList',
-    url: 'https://myanimelist.net',
-    use: 'Import of the list export file that you download from MyAnimeList; covers of imported works.',
-    terms: 'https://myanimelist.net/about/terms_of_use',
-  },
-]
+const sources = Object.values(SOURCES).flatMap(({ name, credit }) => credit ? { name, ...credit } : [])
 </script>
 
 <template>
@@ -73,7 +43,7 @@ const sources: { name: string, url: string, use: string, terms: string, termsLab
         <ul class="space-y-3">
           <li v-for="source in sources" :key="source.name" class="rounded-md border border-default p-3">
             <p class="font-semibold">
-              <ULink :to="source.url" target="_blank" class="text-primary">
+              <ULink :to="source.site" target="_blank" class="text-primary">
                 {{ source.name }}
               </ULink>
             </p>

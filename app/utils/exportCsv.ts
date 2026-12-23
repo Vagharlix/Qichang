@@ -3,7 +3,7 @@
  * (the .json file is the format to edit later); meant for spreadsheets and other tools.
  */
 import type { TierList } from '#shared/types/tierlist'
-import { PROVIDER_NAMES, sourceUrl } from './providers'
+import { SOURCES, sourceUrl } from '#shared/utils/sources'
 import { containerOrder, displayTitle } from './tierlistOps'
 
 const HEADER = ['Tier', 'Rank', 'Title', 'English title', 'Romaji title', 'Native title', 'Format', 'Year', 'Source', 'Source ID', 'Link', 'AniList ID', 'MyAnimeList ID', 'Note']
@@ -34,7 +34,7 @@ export function listToCsv(list: TierList): string {
         media.title.native,
         media.format,
         media.year,
-        PROVIDER_NAMES[media.ref.provider],
+        SOURCES[media.ref.provider].name,
         media.ref.id,
         sourceUrl(media.ref, media.category) ?? '',
         refs.find(ref => ref.provider === 'anilist')?.id,
