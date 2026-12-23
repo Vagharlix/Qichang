@@ -9,7 +9,7 @@
 
 ## Validation
 <!-- Each check that ran and its exact outcome; relevant checks that did not run, and why. Never tick a check that did not run. -->
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test`
 - [ ] E2E: `pnpm build && E2E_PREVIEW=1 pnpm test:e2e` (or the targeted spec), or left to the CI
 - [ ] Docker image built and started, for a change to the `Dockerfile` or `deploy/`
 - [ ] Screenshots of visible changes (light and dark themes)

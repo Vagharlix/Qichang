@@ -1,0 +1,15 @@
+{
+  // knip : fichiers, dépendances et exports que rien n'utilise (lancé par la CI : `pnpm knip`).
+  // Ses plugins Nuxt, Vitest et Playwright trouvent seuls les points d'entrée (pages,
+  // composants, routes serveur, tests).
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": [
+    // outil lancé à la main (captures du README)
+    "scripts/*.mjs",
+    ".github/scripts/*.mjs"
+  ],
+  "ignoreDependencies": [
+    // icônes chargées par la configuration (icon.serverBundle), jamais importées
+    "@iconify-json/lucide"
+  ]
+}

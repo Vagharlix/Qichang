@@ -1,7 +1,8 @@
 name: Checks
 
 # Vérifications rapides, sur chaque PR et chaque push sur dev :
-# - checks : lint (ESLint), typecheck (site, serveur et tests), tests unitaires Vitest ;
+# - checks : lint (ESLint), typecheck (site, serveur et tests),
+#   code inutilisé (knip), tests unitaires Vitest ;
 # - docker : construction de l'image (rien n'est publié, cf. release.yml), donc du
 #   build de production ; e2e.yml le construit aussi pour le tester.
 on:
@@ -45,6 +46,10 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      # fichiers, dépendances et exports que rien n'utilise (knip.jsonc)
+      - name: Unused code (knip)
+        run: pnpm knip
 
       - name: Unit tests
         run: pnpm test
