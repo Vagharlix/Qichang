@@ -4,15 +4,17 @@ name: Release
 # et l'image Docker du site sur ghcr.io/vagharlix/tiermaker (amd64 + arm64),
 # étiquetée X.Y.Z, X.Y et latest.
 # Une release part :
-#  - quand un push sur main ou dev modifie .github/release-notes.md : la version est
-#    celle de package.json (« v » + version) ; rien ne se passe si elle est déjà
-#    publiée (penser à monter la version avec les notes) ;
+#  - quand un push sur dev ajoute ou modifie des notes docs/releases/X.Y.Z.md : la
+#    version est celle de package.json (« v » + version) ; rien ne se passe si elle
+#    est déjà publiée (penser à monter la version avec les notes) ;
 #  - quand un tag vX.Y.Z est poussé ;
 #  - depuis l'onglet Actions (« Run workflow ») avec un tag (ex. v0.2.1, ou
 #    v0.3.0-beta.1 → pré-release, sans l'étiquette latest) ; sans tag, l'image est
 #    seulement construite.
 # Sur une PR qui touche ce workflow ou le Dockerfile : tout est construit, rien
 # n'est publié.
+# Une fois la release publiée (hors pré-release), main avance jusqu'au commit
+# publié : dev reçoit les PR, main ne contient que des versions publiées.
 # Le 3 de chaque mois, l'image de la dernière version est reconstruite (Node et
 # Debian à jour) et republiée sous les mêmes tags, sans nouvelle release GitHub.
 on:
@@ -27,9 +29,9 @@ on:
         default: ''
   push:
     tags: ['v*']
-    branches: [main, dev]
+    branches: [dev]
     paths:
-      - .github/release-notes.md
+      - 'docs/releases/[0-9]*.md'
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -98,6 +100,11 @@ jobs:
             VERSION="$PKG_VERSION"
           fi
           case "$TAG" in *-*) PRE=true ;; *) PRE=false ;; esac
+          # une version publiée a toujours ses notes
+          if [ "$PUBLISH" = true ] && [ "$REBUILD" = false ] && [ ! -f "docs/releases/$VERSION.md" ]; then
+            echo "::error::Notes manquantes : docs/releases/$VERSION.md"
+            exit 1
+          fi
           {
             echo "tag=$TAG"
             echo "version=$VERSION"
@@ -190,7 +197,10 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           {
-            if [ -f .github/release-notes.md ]; then cat .github/release-notes.md; echo; echo '---'; echo; fi
+            cat "docs/releases/$VERSION.md"
+            echo
+            echo '---'
+            echo
             sed "s/{{VERSION}}/$VERSION/g" .github/release-install.md
           } > notes.md
           cat notes.md
@@ -202,3 +212,20 @@ jobs:
           name: TierMaker ${{ needs.plan.outputs.tag }}
           prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           body_path: notes.md
+
+  # main = la dernière version publiée : avance rapide jusqu'au commit publié,
+  # jamais réécrite (force=false refuse un historique divergent). Job à part :
+  # il se relance seul, sans republier. Pas pour une pré-release.
+  main:
+    name: Move main to the released commit
+    needs: [plan, release]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.plan.outputs.prerelease != 'true' }}
+    runs-on: ubuntu-24.04
+    # écrit : avance la branche main
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$SHA" -F force=false
