@@ -18,16 +18,16 @@ One Nuxt 4 application, one Docker image:
 | `app/pages/` | home, about, the library (`lists/index.vue`), the editor (`lists/[id].vue`) |
 | `app/components/tier/` | the board: `TierBoard` (cover menu), `TierRow` (label, tier editor), `TierItemCard` (cover, keyboard), `TierReserve` (Unranked), `TierItemPreview` (details of an item or of a search result) |
 | `app/components/search/` | `SearchPanel`, `SearchResultCard`, adding by hand |
-| `app/components/import/` | `ImportModal`: source → review (statuses, placement) → add; `ImportWorkLinks`: the works left out, linked to their page |
+| `app/components/import/` | `ImportModal`: reads the list and adds the works; `ImportReview`: what was found, what is left out and why, statuses and placement; `ImportWorkLinks`: the works left out, linked to their page |
 | `app/components/library/` | library cards, new list window |
 | `app/components/CoverImage.vue` | the only `<img>` for covers |
 | `app/composables/` | `useLibrary` (live summaries), `useWorkSearch` (search as you type), `useMediaDetails` (preview details) |
 | `app/stores/tierlist.ts` | the open list: changes, autosave, announcements for screen readers |
 | `app/utils/` | pure logic and browser services: list operations, storage, exports |
-| `app/utils/search/` | AniList and Kitsu clients, sources per category, merge without duplicates |
+| `app/utils/search/` | how to query each source (`sources.ts`), AniList and Kitsu clients, request errors, merge without duplicates |
 | `app/utils/import/` | MyAnimeList file parser, AniList list and MAL work lookups, import plan |
 | `shared/types/`, `shared/schemas/` | `TierList` and its validation |
-| `shared/utils/` | image hosts, text cleaning, security headers |
+| `shared/utils/` | the registry of sources (`sources.ts`), image hosts, text cleaning, security headers |
 | `server/api/`, `server/utils/` | `/api/img`, `/api/mangaupdates/*`, `/api/ranobedb/*`, per-visitor limits, source budgets, image cache |
 
 ## Lists and storage
@@ -42,7 +42,9 @@ A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items
 
 ## Finding works
 
-`app/utils/search/sources.ts` gives the sources of a category, best first:
+`shared/utils/sources.ts` is the registry of sources: name, searched categories, page of a work, cover host, browser origin and credit. The accepted image hosts, the Content-Security-Policy, the providers a list may hold, the links and the About page derive from it. `app/utils/search/sources.ts` says how to query each one, from the browser or through our server. The `add-source` skill (`.claude/skills/add-source/`) lists the steps to add one.
+
+The registry's order is the priority; the sources of a category, best first:
 
 | Category | Sources |
 | --- | --- |
@@ -59,7 +61,7 @@ A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items
 ## Importing a list
 
 1. **Read**: a public AniList list by user name (`MediaListCollection`, 500 per block), or a MyAnimeList export file (`.xml` or `.xml.gz`, parsed in the browser).
-2. **Find** the works of a MAL export: AniList by MAL id (50 per request), then Kitsu by MAL id, then, for manga, MangaUpdates by exact title (200 lookups at most). When a source asks to slow down, the import waits and says for how long.
+2. **Find** the works of a MAL export: each source of `MAL_SOURCES` looks for what the previous ones lack: AniList by MAL id (50 per request), then Kitsu by MAL id, then, for manga, MangaUpdates by exact title (200 lookups at most). When a source asks to slow down, the import waits and says for how long.
 3. **Plan** (`planImport`, pure): works of another category, unchecked statuses (*Planning* by default) and works already in the list are set aside and counted.
 4. **Review and add**: everything in Unranked by default, or placed by score: the user's own score range is split between the tiers.
 
@@ -71,7 +73,7 @@ The picture is drawn on a 2D canvas (`app/utils/exportImage.ts`), 8 covers loadi
 
 ## Server
 
-- **`/api/img`** fetches a cover from a listed host (`shared/utils/images.ts`) and keeps it on disk: 30 days, `NUXT_IMAGE_CACHE_MAX_MB` at most, oldest deleted first. The query string is dropped, so a cover has one copy.
+- **`/api/img`** fetches a cover from a host of the registry (`shared/utils/images.ts`) and keeps it on disk: 30 days, `NUXT_IMAGE_CACHE_MAX_MB` at most, oldest deleted first. The query string is dropped, so a cover has one copy.
 - **Limits** ([decision 0013](decisions/0013-caps-and-visitor-limits.md)): per visitor (`RATE_RULES`, token buckets) and per source (`upstream.ts`). Covers already in the cache are not limited. The visitor's address comes from `X-Forwarded-For` only with `NUXT_TRUST_PROXY=true`.
 - **Headers**: a Content-Security-Policy and its companions on every response, in production only (Vite loads code in ways the policy would block). HSTS is set by the HTTPS proxy.
 
@@ -110,9 +112,10 @@ On every pull request and every push to `dev`, on `ubuntu-24.04`. Node comes fro
 - **SortableJS runs with `forceFallback`** (emulated pointer events), the same for every pointer and drivable by Playwright, unlike native drag and drop. It samples the pointer every 50 ms: move the mouse in small steps in a test (`dragWithMouse`).
 - **A search result dropped into a tier** arrives in the `v-model` under a temporary id (`result:…`), which `setContainerItems` replaces with a real item.
 - **Covers are requested in one CORS mode only**, through `<CoverImage>`: see [the lost covers analysis](history/COVER-CORS-CACHE-RCA.md).
-- **The Content-Security-Policy exists in production only**: a new API or image host works with `pnpm dev` and is blocked once built. Zod runs in `jitless` mode because the policy forbids `new Function`.
+- **The Content-Security-Policy exists in production only**: an API or image host missing from the registry of sources works with `pnpm dev` and is blocked once built. Zod runs in `jitless` mode because the policy forbids `new Function`.
 - **`crypto.randomUUID` is missing over plain HTTP**: use `newId()`.
 - **`NewListModal` is `<LibraryNewListModal>`** in templates: Nuxt adds the folder name.
+- **The duplicate check on adding does not use `createWorkIndex`**: `findDuplicateItem` runs once per added work, and building the index each time made adding 1,000 works 7 times slower (0.17 s to 1.3 s). The index is for checking many works against one unchanged list.
 - **The image cache path is relative to the working directory** of the server: `/app/.data` in the image, a volume.
 - **Nitro's default in-memory cache never forgets**: the `cache` storage is an LRU capped at 20 MB.
 - **`@playwright/test` is pinned** (1.63.0) to the Chromium of the cloud sessions. **TypeScript is pinned** to 6.0.3: `vue-tsc` does not support version 7 yet.

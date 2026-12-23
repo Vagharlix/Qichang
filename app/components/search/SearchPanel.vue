@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { SearchResult } from '#shared/types/search'
+import { refKey, sourceNames, sourcesFor } from '#shared/utils/sources'
+import { plural } from '#shared/utils/text'
 import { VueDraggable } from 'vue-draggable-plus'
 import { ITEM_DRAG_OPTIONS } from '~/utils/dragOptions'
-import { PROVIDER_NAMES } from '~/utils/providers'
 import { createWorkIndex } from '~/utils/search/merge'
-import { sourcesFor } from '~/utils/search/sources'
 import { CATEGORY_LABELS } from '~/utils/tierPresets'
 
 const store = useTierlistStore()
@@ -20,12 +20,6 @@ const placeholder = computed(() => `Search ${CATEGORY_LABELS[category.value].toL
 /** Works of the list, to mark the results already in it (decision Q12). */
 const index = computed(() => createWorkIndex(Object.values(store.list.items), item => item.media))
 const inList = computed(() => new Set(results.value.filter(result => index.value.find(result))))
-
-function joinNames(names: string[]): string {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-}
-const sourceNames = computed(() => joinNames(sourcesFor(category.value).map(source => PROVIDER_NAMES[source])))
-const pendingNames = computed(() => joinNames(search.pendingSources.value.map(source => PROVIDER_NAMES[source])))
 
 /** Result cards are copied, not moved, into tiers: the drop receives a placeholder id. */
 const dragOptions = {
@@ -76,10 +70,10 @@ function onEscape() {
     <div v-if="searchedTerms || loading || errors.length" class="space-y-2">
       <p class="text-xs text-muted" role="status">
         <template v-if="loading">
-          Searching {{ pendingNames }}…
+          Searching {{ sourceNames(search.pendingSources.value) }}…
         </template>
         <template v-else-if="results.length">
-          {{ results.length }} result{{ results.length > 1 ? 's' : '' }} from {{ sourceNames }}.
+          {{ plural(results.length, 'result') }} from {{ sourceNames(sourcesFor(category)) }}.
           Drag a cover into a tier, or select it to read its summary and add it.
         </template>
         <template v-else-if="searchedTerms && !errors.length">
@@ -102,7 +96,7 @@ function onEscape() {
       >
         <SearchResultCard
           v-for="result in results"
-          :key="`${result.ref.provider}:${result.ref.id}`"
+          :key="refKey(result.ref)"
           :result="result"
           :in-list="inList.has(result)"
         />

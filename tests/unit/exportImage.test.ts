@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AUTO_PNG_MAX_BYTES, computeExportLayout, encodeExport, fileNameFor, formatBytes, JPEG_QUALITY, wrapText } from '../../app/utils/exportImage'
+import { fileNameFor, formatBytes } from '../../app/utils/download'
+import { AUTO_PNG_MAX_BYTES, computeExportLayout, encodeExport, JPEG_QUALITY, wrapText } from '../../app/utils/exportImage'
 import { addMedia, createTierList, moveItem } from '../../app/utils/tierlistOps'
 import { media } from './fixtures'
 

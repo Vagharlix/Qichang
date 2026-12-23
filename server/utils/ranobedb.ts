@@ -1,6 +1,6 @@
 import type { MediaDetails, SearchResult } from '#shared/types/search'
 import type { ExternalRef } from '#shared/types/tierlist'
-import { plainText } from '#shared/utils/text'
+import { plainText, plural } from '#shared/utils/text'
 
 export const RANOBEDB_API = 'https://ranobedb.org/api/v0'
 const IMAGE_BASE = 'https://images.ranobedb.org/'
@@ -78,7 +78,7 @@ export function rdToResult(series: RdSeries): SearchResult {
 export function rdToDetails(series: RdSeries): MediaDetails {
   const facts: string[] = []
   const books = series.c_num_books ?? series.books?.length
-  if (books) facts.push(`${books} ${books === 1 ? 'volume' : 'volumes'}`)
+  if (books) facts.push(plural(books, 'volume'))
   if (series.publication_status && series.publication_status !== 'unknown') {
     facts.push(series.publication_status[0]!.toUpperCase() + series.publication_status.slice(1))
   }

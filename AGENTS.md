@@ -49,7 +49,7 @@ TierMaker (a provisional name) is a website for personal tierlists of anime, man
 
 ## Trust boundaries
 
-- The image hosts are listed once, in `shared/utils/images.ts`; the origins the browser may call, in `shared/utils/securityHeaders.ts` (Content-Security-Policy, sent in production only). A new host goes there, or it works in development and is blocked in production.
+- Every source is declared once, in `shared/utils/sources.ts`, with its image host and the origin the browser may call; the accepted image hosts and the Content-Security-Policy (sent in production only) derive from it. A host missing there works in development and is blocked in production. The `add-source` skill holds the steps to add a source.
 - The server fetches only fixed hosts, built from validated ids and search terms; `/api/img` accepts only listed hosts, over HTTPS, raster images, with a size cap and no redirect.
 - Per-visitor limits live in `RATE_RULES` (`server/utils/rateLimit.ts`), per-source budgets in `server/utils/upstream.ts`. A change to them is checked against an import and an image export of 1,000 works.
 - Text from a source or a shared file is rendered as text, never as HTML (`plainText`).

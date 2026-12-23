@@ -35,4 +35,4 @@ An index of the Vitest suites with what each one proves. The commands are in [CO
 
 - `images.test.ts`: allowed image hosts and addresses, direct or through the proxy, accepted image types, cache keys.
 - `serverLimits.test.ts`: one cache entry per cover, cache eviction, per-visitor limits (2,000 covers at once pass), Content-Security-Policy.
-- `misc.test.ts`: ids over plain HTTP, tier colours, links to the sources' pages.
+- `misc.test.ts`: ids over plain HTTP, tier colours, sources of each category, their names in a sentence, links to their pages.

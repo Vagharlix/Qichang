@@ -3,10 +3,10 @@
  * that only MyAnimeList lists (split seasons, prologues, specials…) and maps them to their MAL
  * and AniList ids, so they merge with AniList results instead of showing twice.
  */
-import type { MediaDetails, SearchResult } from '#shared/types/search'
+import type { MediaDetails, SearchResult, UncoveredReason } from '#shared/types/search'
 import type { Category, ExternalRef } from '#shared/types/tierlist'
-import { plainText } from '#shared/utils/text'
-import { SourceError, type UncoveredReason } from './anilist'
+import { plainText, workFacts } from '#shared/utils/text'
+import { SourceError } from './request'
 
 export const KITSU_API = 'https://kitsu.app/api/edge'
 const PER_PAGE = 10
@@ -101,20 +101,11 @@ export function kitsuCrossRefs(media: KitsuMedia, included: KitsuDocument<unknow
 
 function kitsuDetails(media: KitsuMedia, crossRefs: ExternalRef[] = []): MediaDetails {
   const a = media.attributes
-  const facts: string[] = []
-  const status = a.status ? STATUSES[a.status] : undefined
-  if (status) facts.push(status)
-  const count = (value: number | null | undefined, unit: string) => {
-    if (value) facts.push(`${value} ${unit}${value === 1 ? '' : 's'}`)
-  }
-  count(a.episodeCount, 'episode')
-  count(a.volumeCount, 'volume')
-  count(a.chapterCount, 'chapter')
   return {
     description: plainText(a.synopsis) || undefined,
     genres: [],
     crossRefs,
-    facts,
+    facts: workFacts(STATUSES[a.status ?? ''], { episodes: a.episodeCount, volumes: a.volumeCount, chapters: a.chapterCount }),
   }
 }
 

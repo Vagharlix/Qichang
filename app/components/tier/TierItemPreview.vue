@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MediaSummary } from '#shared/types/tierlist'
-import { PROVIDER_NAMES, sourceUrl } from '~/utils/providers'
+import { SOURCES, sourceUrl } from '#shared/utils/sources'
 import { displayTitle, findDuplicateItem, locateItem } from '~/utils/tierlistOps'
 
 const store = useTierlistStore()
@@ -18,13 +18,13 @@ const otherTitles = computed(() => {
 const location = computed(() => item.value ? locateItem(store.list, item.value.id) : null)
 /** For a search result: the item that already holds this work, if any. */
 const existing = computed(() => store.candidate ? findDuplicateItem(store.list, store.candidate) : undefined)
-const provider = computed(() => media.value ? PROVIDER_NAMES[media.value.ref.provider] : '')
+const provider = computed(() => media.value ? SOURCES[media.value.ref.provider].name : '')
 const link = computed(() => media.value ? sourceUrl(media.value.ref, media.value.category) : null)
 const otherLinks = computed(() => {
   const m = media.value
   if (!m) return []
   return m.crossRefs
-    .map(ref => ({ name: PROVIDER_NAMES[ref.provider], url: sourceUrl(ref, m.category) }))
+    .map(ref => ({ name: SOURCES[ref.provider].name, url: sourceUrl(ref, m.category) }))
     .filter((entry): entry is { name: string, url: string } => !!entry.url)
 })
 const facts = computed(() => {

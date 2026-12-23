@@ -8,6 +8,9 @@ export interface SearchResult extends MediaSummary {
   details?: MediaDetails
 }
 
+/** Pourquoi aucune tierlist ne prend une œuvre : clip musical, BD hors d'Asie de l'Est, doujinshi. */
+export type UncoveredReason = 'music' | 'region' | 'doujinshi'
+
 /** What the preview panel shows beyond the summary. */
 export interface MediaDetails {
   /** Plain text, paragraphs separated by blank lines. */

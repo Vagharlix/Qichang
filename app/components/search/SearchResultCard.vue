@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Keep exactly one root element and no root-level comment (see TierItemCard).
 import type { SearchResult } from '#shared/types/search'
+import { refKey } from '#shared/utils/sources'
+import { focusSibling } from '~/utils/focus'
 import { displayTitle } from '~/utils/tierlistOps'
 
 const props = defineProps<{ result: SearchResult, inList: boolean }>()
@@ -11,11 +13,6 @@ const meta = computed(() => [props.result.format, props.result.year].filter(Bool
 const previewed = computed(() => store.candidate === props.result)
 const label = computed(() => [title.value, meta.value, props.inList ? 'already in your list' : ''].filter(Boolean).join(', '))
 const imageFailed = ref(false)
-
-function focusSibling(element: HTMLElement, delta: -1 | 1) {
-  const sibling = delta === -1 ? element.previousElementSibling : element.nextElementSibling
-  if (sibling instanceof HTMLElement) sibling.focus()
-}
 
 /** 1-9 → add to tier n, 0 → add to Unranked, Enter/Space → preview, arrows → neighbours. */
 function onKeydown(event: KeyboardEvent) {
@@ -45,7 +42,7 @@ function onKeydown(event: KeyboardEvent) {
     :aria-label="label"
     :aria-pressed="previewed"
     :title="title"
-    :data-result="`${result.ref.provider}:${result.ref.id}`"
+    :data-result="refKey(result.ref)"
     :data-in-list="inList"
     class="search-result group w-[84px] shrink-0 touch-manipulation select-none rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary"
     :class="[inList ? 'is-in-list cursor-pointer' : 'cursor-grab active:cursor-grabbing', previewed && 'bg-primary/15']"

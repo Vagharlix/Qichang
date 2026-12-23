@@ -1,6 +1,7 @@
 /** One tierlist covers exactly one category (decision Q2). */
 export type Category = 'anime' | 'manga' | 'manhwa' | 'novel'
 
+/** Chaque valeur a son entrée dans `shared/utils/sources.ts`. Une liste partagée la contient : ne pas en retirer. */
 export type ProviderId = 'anilist' | 'mal' | 'mangaupdates' | 'ranobedb' | 'kitsu' | 'custom'
 
 export interface ExternalRef {

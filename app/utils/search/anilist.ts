@@ -1,17 +1,10 @@
-import type { MediaDetails, SearchResult } from '#shared/types/search'
+import type { MediaDetails, SearchResult, UncoveredReason } from '#shared/types/search'
 import type { Category, ExternalRef } from '#shared/types/tierlist'
-import { plainText } from '#shared/utils/text'
+import { plainText, workFacts } from '#shared/utils/text'
+import { SourceError } from './request'
 
 export const ANILIST_ENDPOINT = 'https://graphql.anilist.co'
 const PER_PAGE = 10
-
-/** Error thrown when a source refuses or fails a request; `retryAfter` in seconds when it said so. */
-export class SourceError extends Error {
-  constructor(message: string, readonly status: number, readonly retryAfter?: number) {
-    super(message)
-    this.name = 'SourceError'
-  }
-}
 
 export interface AniListMedia {
   id: number
@@ -90,37 +83,29 @@ export function categoryOf(media: AniListMedia): Category | null {
   return null
 }
 
-/** Why no tierlist can hold a work: a music video, a comic from outside East Asia, a doujinshi. */
-export type UncoveredReason = 'music' | 'region' | 'doujinshi'
-
 export function uncoveredReason(media: AniListMedia): UncoveredReason | null {
   if (categoryOf(media)) return null
   return media.type === 'ANIME' ? 'music' : 'region'
 }
 
+function malRefs(media: AniListMedia): ExternalRef[] {
+  return media.idMal ? [{ provider: 'mal', id: String(media.idMal) }] : []
+}
+
 function aniListDetails(media: AniListMedia): MediaDetails {
-  const facts: string[] = []
-  if (media.status && STATUSES[media.status]) facts.push(STATUSES[media.status]!)
-  const count = (value: number | null | undefined, unit: string) => {
-    if (value) facts.push(`${value} ${unit}${value === 1 ? '' : 's'}`)
-  }
-  count(media.episodes, 'episode')
-  count(media.volumes, 'volume')
-  count(media.chapters, 'chapter')
   return {
     description: plainText(media.description) || undefined,
     genres: (media.genres ?? []).filter((genre): genre is string => !!genre),
-    crossRefs: media.idMal ? [{ provider: 'mal', id: String(media.idMal) }] : [],
-    facts,
+    crossRefs: malRefs(media),
+    facts: workFacts(STATUSES[media.status ?? ''], media),
   }
 }
 
 export function aniListToResult(media: AniListMedia, category: Category): SearchResult {
   const title = media.title ?? {}
-  const crossRefs: ExternalRef[] = media.idMal ? [{ provider: 'mal', id: String(media.idMal) }] : []
   return {
     ref: { provider: 'anilist', id: String(media.id) },
-    crossRefs,
+    crossRefs: malRefs(media),
     category,
     title: {
       romaji: title.romaji ?? undefined,

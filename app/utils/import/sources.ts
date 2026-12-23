@@ -1,24 +1,23 @@
 /**
- * Reading a user's list from AniList (public lists, by username: decision Q14) and resolving a
- * MyAnimeList export (decision Q15): through AniList, which knows the MAL id of most works, then
- * Kitsu (MAL ids too), then MangaUpdates by exact title for what is left.
+ * Lire la liste d'un utilisateur : une liste publique d'AniList par son pseudo (décision Q14), ou
+ * les œuvres d'un export MyAnimeList, cherchées source par source (décision Q15).
  */
-import type { SearchResult } from '#shared/types/search'
+import type { SearchResult, UncoveredReason } from '#shared/types/search'
 import type { Category } from '#shared/types/tierlist'
-import { fetchRoute } from '../details'
-import { aniListRequest, aniListToResult, categoryOf, MEDIA_SUMMARY_FIELDS, SourceError, uncoveredReason, type AniListMedia, type UncoveredReason } from '../search/anilist'
+import { sourceUrl } from '#shared/utils/sources'
+import { aniListRequest, aniListToResult, categoryOf, MEDIA_SUMMARY_FIELDS, uncoveredReason, type AniListMedia } from '../search/anilist'
 import { kitsuByMalIds, kitsuCategory, kitsuToResult, kitsuUncoveredReason } from '../search/kitsu'
 import { exactTitleMatch, toMediaSummary } from '../search/merge'
-import { sourceUrl } from '../providers'
+import { fetchRoute, SourceError } from '../search/request'
 import type { MalEntry } from './malXml'
 import { normalizeStatus, type ImportEntry } from './plan'
 
 export interface ImportProgress {
   done: number
   total?: number
-  /** Seconds left before AniList accepts requests again. */
+  /** Secondes à attendre avant que la source réponde de nouveau. */
   waiting?: number
-  /** Where the works AniList lacks are being looked for. */
+  /** Source où sont cherchées les œuvres qu'AniList n'a pas ; absente pendant la recherche sur AniList. */
   stage?: 'kitsu' | 'mangaupdates'
 }
 
@@ -68,15 +67,16 @@ export function aniListTypeOf(category: Category): 'ANIME' | 'MANGA' {
   return category === 'anime' ? 'ANIME' : 'MANGA'
 }
 
-function toEntry(media: AniListMedia, status: string, score: number | null | undefined): ImportEntry | null {
-  const category = categoryOf(media)
+/** L'entrée d'import d'une œuvre trouvée, ou null quand son statut est inconnu. `score` sur 100. */
+function toEntry(result: SearchResult, status: string, score: number | null): ImportEntry | null {
   const normalized = normalizeStatus(status)
-  if (!category || !normalized) return null
-  return {
-    media: toMediaSummary(aniListToResult(media, category)),
-    score: score && score > 0 ? Math.min(100, Math.round(score)) : null,
-    status: normalized,
-  }
+  if (!normalized) return null
+  return { media: toMediaSummary(result), score: score && score > 0 ? Math.min(100, Math.round(score)) : null, status: normalized }
+}
+
+/** Une œuvre d'AniList prête à classer, ou pourquoi aucune tierlist ne la prend. */
+function aniListMatch(media: AniListMedia): SearchResult | UncoveredReason {
+  return uncoveredReason(media) ?? aniListToResult(media, categoryOf(media)!)
 }
 
 interface ListCollection {
@@ -114,13 +114,13 @@ export async function fetchAniListEntries(
       for (const entry of list.entries) {
         const { media } = entry
         if (entries.has(media.id) || uncovered.has(media.id)) continue
-        const reason = uncoveredReason(media)
-        if (reason) {
+        const match = aniListMatch(media)
+        if (typeof match === 'string') {
           const title = media.title?.english || media.title?.romaji || media.title?.native || `AniList #${media.id}`
-          uncovered.set(media.id, { title, reason, url: sourceUrl({ provider: 'anilist', id: String(media.id) }, type === 'ANIME' ? 'anime' : 'manga') })
+          uncovered.set(media.id, { title, reason: match, url: sourceUrl({ provider: 'anilist', id: String(media.id) }, type === 'ANIME' ? 'anime' : 'manga') })
           continue
         }
-        const converted = toEntry(media, entry.status, entry.score)
+        const converted = toEntry(match, entry.status, entry.score)
         if (converted) entries.set(media.id, converted)
       }
     }
@@ -137,108 +137,125 @@ const BATCH = 50
  */
 const MAX_TITLE_LOOKUPS = 200
 
-function entryFrom(result: SearchResult, status: string, score: number): ImportEntry | null {
-  const normalized = normalizeStatus(status)
-  if (!normalized) return null
-  return { media: toMediaSummary(result), score: score > 0 ? Math.min(100, Math.round(score)) : null, status: normalized }
+type MalKind = 'anime' | 'manga'
+
+interface LookupContext {
+  kind: MalKind
+  /** Œuvres déjà trouvées, pour distinguer deux œuvres du même titre. */
+  known: readonly SearchResult[]
+  report: (progress: { done?: number, waiting?: number }) => void
+  signal?: AbortSignal
 }
 
 /**
- * Find the works of a MyAnimeList export: on AniList by MAL id (50 per request), then on Kitsu
- * by MAL id, then, for a manga export, on MangaUpdates by exact title (MAL ids are unknown
- * there). Works none of them finds, and works no tierlist can hold, are returned apart with
- * their MAL title, so the user can be told. Kitsu and MangaUpdates failing only leaves more
- * works missing.
+ * Cherche des œuvres de l'export sur une source. La réponse donne, par identifiant MAL, l'œuvre
+ * trouvée ou pourquoi aucune tierlist ne la prend ; celles que la source ne connaît pas n'y sont pas.
+ */
+type Lookup = (wanted: MalEntry[], context: LookupContext) => Promise<Map<string, SearchResult | UncoveredReason>>
+
+/** Par identifiant MAL, 50 par requête. C'est la source principale : son échec arrête l'import. */
+const onAniList: Lookup = async (wanted, { kind, report, signal }) => {
+  const query = `query ($ids: [Int], $type: MediaType) {
+    Page(perPage: ${BATCH}) { media(idMal_in: $ids, type: $type) { ${MEDIA_SUMMARY_FIELDS} } }
+  }`
+  const matches = new Map<string, SearchResult | UncoveredReason>()
+  for (let start = 0; start < wanted.length; start += BATCH) {
+    const ids = wanted.slice(start, start + BATCH).map(entry => Number(entry.malId))
+    const data = await patiently(
+      () => aniListRequest<{ Page: { media: AniListMedia[] } }>(query, { ids, type: aniListTypeOf(kind) }, signal),
+      waiting => report({ done: start, waiting }),
+      signal,
+    )
+    for (const media of data.Page.media) {
+      if (media.idMal) matches.set(String(media.idMal), aniListMatch(media))
+    }
+    report({ done: Math.min(start + BATCH, wanted.length) })
+  }
+  return matches
+}
+
+/** Par identifiant MAL. Un échec laisse seulement plus d'œuvres introuvables. */
+const onKitsu: Lookup = async (wanted, { kind, signal }) => {
+  try {
+    const works = await kitsuByMalIds(kind, wanted.map(entry => entry.malId), signal)
+    return new Map([...works].map(([malId, media]) =>
+      [malId, kitsuUncoveredReason(media) ?? kitsuToResult(media, kitsuCategory(media)!, media.included)]))
+  }
+  catch (error) {
+    if (signal?.aborted) throw error
+    return new Map()
+  }
+}
+
+/** Par titre exact, faute d'identifiant MAL sur cette source. Un échec garde ce qui est déjà trouvé. */
+const onMangaUpdates: Lookup = async (wanted, { known, report, signal }) => {
+  const matches = new Map<string, SearchResult>()
+  const taken = [...known]
+  for (const { malId, title } of wanted.filter(entry => entry.title.trim().length >= 2).slice(0, MAX_TITLE_LOOKUPS)) {
+    try {
+      const candidates = await patiently(
+        () => fetchRoute<SearchResult[]>('/api/mangaupdates/search', { q: title.slice(0, 100), category: 'any' }, signal),
+        waiting => report({ done: matches.size, waiting }),
+        signal,
+      )
+      const match = exactTitleMatch(title, candidates, taken)
+      if (!match) continue
+      matches.set(malId, match)
+      taken.push(match)
+      report({ done: matches.size })
+    }
+    catch (error) {
+      if (signal?.aborted) throw error
+      break
+    }
+  }
+  return matches
+}
+
+const LOOKUPS = { anilist: onAniList, kitsu: onKitsu, mangaupdates: onMangaUpdates }
+
+/** Sources où chercher les œuvres d'un export, dans l'ordre (MangaUpdates ne connaît pas les anime). */
+export const MAL_SOURCES: Record<MalKind, (keyof typeof LOOKUPS)[]> = {
+  anime: ['anilist', 'kitsu'],
+  manga: ['anilist', 'kitsu', 'mangaupdates'],
+}
+
+/**
+ * Trouve les œuvres d'un export MyAnimeList : chaque source cherche celles que les précédentes
+ * n'ont pas. Les œuvres introuvables et celles qu'aucune tierlist ne prend sont rendues à part,
+ * avec leur titre MAL, pour que l'utilisateur le sache.
  */
 export async function resolveMalEntries(
-  kind: 'anime' | 'manga',
+  kind: MalKind,
   malEntries: MalEntry[],
   report: Report,
   signal?: AbortSignal,
 ): Promise<{ entries: ImportEntry[], missing: MalEntry[], uncovered: UncoveredWork[] }> {
-  const query = `query ($ids: [Int], $type: MediaType) {
-    Page(perPage: ${BATCH}) { media(idMal_in: $ids, type: $type) { ${MEDIA_SUMMARY_FIELDS} } }
-  }`
-  const type = kind === 'anime' ? 'ANIME' : 'MANGA'
   const unique = [...new Map(malEntries.map(entry => [entry.malId, entry])).values()]
-  const found = new Map<string, AniListMedia>()
-  for (let start = 0; start < unique.length; start += BATCH) {
-    const ids = unique.slice(start, start + BATCH).map(entry => Number(entry.malId))
-    const data = await patiently(
-      () => aniListRequest<{ Page: { media: AniListMedia[] } }>(query, { ids, type }, signal),
-      waiting => report({ done: start, total: unique.length, waiting }),
-      signal,
-    )
-    for (const media of data.Page.media) {
-      if (media.idMal) found.set(String(media.idMal), media)
-    }
-    report({ done: Math.min(start + BATCH, unique.length), total: unique.length })
-  }
   const entries: ImportEntry[] = []
   const uncovered: UncoveredWork[] = []
-  /** Works placed so far, with their alternative titles, to tell title matches apart. */
   const known: SearchResult[] = []
-  const malUrl = (malEntry: MalEntry) => sourceUrl({ provider: 'mal', id: malEntry.malId }, kind)
-  const place = (malEntry: MalEntry, result: SearchResult) => {
-    known.push(result)
-    const entry = entryFrom(result, malEntry.status ?? 'completed', malEntry.score * 10)
-    if (entry) entries.push(entry)
-  }
-
-  let missing: MalEntry[] = []
-  for (const malEntry of unique) {
-    const media = found.get(malEntry.malId)
-    if (!media) {
-      missing.push(malEntry)
-      continue
-    }
-    const reason = uncoveredReason(media)
-    if (reason) uncovered.push({ title: malEntry.title, reason, url: malUrl(malEntry) })
-    else place(malEntry, aniListToResult(media, categoryOf(media)!))
-  }
-
-  if (missing.length) {
-    report({ done: unique.length - missing.length, total: unique.length, stage: 'kitsu' })
-    const onKitsu = await kitsuByMalIds(kind, missing.map(entry => entry.malId), signal).catch((error) => {
-      if (signal?.aborted) throw error
-      return new Map()
+  let missing = unique
+  for (const source of MAL_SOURCES[kind]) {
+    if (!missing.length) break
+    const before = unique.length - missing.length
+    const progress = ({ done = 0, waiting }: { done?: number, waiting?: number }) => report({
+      done: before + done, total: unique.length, waiting, stage: source === 'anilist' ? undefined : source,
     })
+    progress({})
+    const matches = await LOOKUPS[source](missing, { kind, known, report: progress, signal })
     missing = missing.filter((malEntry) => {
-      const media = onKitsu.get(malEntry.malId)
-      if (!media) return true
-      const category = kitsuCategory(media)
-      const reason = kitsuUncoveredReason(media)
-      if (reason || !category) uncovered.push({ title: malEntry.title, reason: reason ?? 'region', url: malUrl(malEntry) })
-      else place(malEntry, kitsuToResult(media, category, media.included))
+      const match = matches.get(malEntry.malId)
+      if (!match) return true
+      if (typeof match === 'string') {
+        uncovered.push({ title: malEntry.title, reason: match, url: sourceUrl({ provider: 'mal', id: malEntry.malId }, kind) })
+        return false
+      }
+      known.push(match)
+      const entry = toEntry(match, malEntry.status ?? 'completed', malEntry.score * 10)
+      if (entry) entries.push(entry)
       return false
     })
-  }
-
-  if (kind === 'manga' && missing.length) {
-    report({ done: unique.length - missing.length, total: unique.length, stage: 'mangaupdates' })
-    const lookups = missing.filter(entry => entry.title.trim().length >= 2).slice(0, MAX_TITLE_LOOKUPS)
-    const placed = new Set<string>()
-    for (const malEntry of lookups) {
-      let candidates: SearchResult[]
-      try {
-        candidates = await patiently(
-          () => fetchRoute<SearchResult[]>('/api/mangaupdates/search', { q: malEntry.title.slice(0, 100), category: 'any' }, signal),
-          waiting => report({ done: unique.length - missing.length + placed.size, total: unique.length, stage: 'mangaupdates', waiting }),
-          signal,
-        )
-      }
-      catch (error) {
-        if (signal?.aborted) throw error
-        break
-      }
-      const match = exactTitleMatch(malEntry.title, candidates, known)
-      if (match) {
-        place(malEntry, match)
-        placed.add(malEntry.malId)
-        report({ done: unique.length - missing.length + placed.size, total: unique.length, stage: 'mangaupdates' })
-      }
-    }
-    missing = missing.filter(entry => !placed.has(entry.malId))
   }
   return { entries, missing, uncovered }
 }

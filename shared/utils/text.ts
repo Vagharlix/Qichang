@@ -41,6 +41,20 @@ export function plainText(input: string | null | undefined, maxLength = 5000): s
   return text
 }
 
+/** « 1 volume », « 3 volumes ». */
+export function plural(count: number, unit: string): string {
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
+}
+
+/** Les faits courts d'une fiche : « Finished », « 12 episodes », « 1 volume ». */
+export function workFacts(status: string | undefined, counts: { episodes?: number | null, volumes?: number | null, chapters?: number | null }): string[] {
+  const facts = status ? [status] : []
+  if (counts.episodes) facts.push(plural(counts.episodes, 'episode'))
+  if (counts.volumes) facts.push(plural(counts.volumes, 'volume'))
+  if (counts.chapters) facts.push(plural(counts.chapters, 'chapter'))
+  return facts
+}
+
 /**
  * Comparable form of a title: Unicode-normalised, lower case, without accents, punctuation,
  * spaces or a trailing "(Novel)" marker, so "Re:ZERO" and "re zero" compare equal.

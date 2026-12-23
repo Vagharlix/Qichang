@@ -2,6 +2,7 @@
 // Keep exactly one root element and no root-level comment: SortableJS maps DOM children to array
 // indexes, and a comment would turn the component into a fragment that Vue cannot remove once
 // SortableJS has moved its element.
+import { focusSibling } from '~/utils/focus'
 import { ITEM_SIZES } from '~/utils/tierPresets'
 import { displayTitle } from '~/utils/tierlistOps'
 
@@ -16,11 +17,6 @@ const imageFailed = ref(false)
 
 function focusItem(id: string) {
   nextTick(() => document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`)?.focus())
-}
-
-function focusSibling(element: HTMLElement, delta: -1 | 1) {
-  const sibling = delta === -1 ? element.previousElementSibling : element.nextElementSibling
-  if (sibling instanceof HTMLElement && sibling.dataset.itemId) sibling.focus()
 }
 
 /**

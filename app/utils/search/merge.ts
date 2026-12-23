@@ -1,17 +1,20 @@
 import type { SearchResult } from '#shared/types/search'
 import type { ExternalRef, MediaSummary } from '#shared/types/tierlist'
+import { isSearchSource, refKey } from '#shared/utils/sources'
 import { normalizeTitle } from '#shared/utils/text'
 
 /** A work as known to a list item or a search result; `altTitles` only exist on the latter. */
 type Work = MediaSummary & { altTitles?: string[] }
 
-/** Sources by trust, best first (decision Q12): the first one describes a merged result. */
-const SOURCE_PRIORITY = ['anilist', 'kitsu', 'ranobedb', 'mangaupdates'] as const
-
 const MAX_YEAR_GAP = 3
 
 function refsOf(work: Work): ExternalRef[] {
   return [work.ref, ...work.crossRefs]
+}
+
+/** Toutes les clés d'une œuvre : la sienne et celles qu'elle a chez les autres sources. */
+export function workKeys(work: MediaSummary): string[] {
+  return refsOf(work).map(ref => refKey(ref))
 }
 
 function titlesOf(work: Work): Set<string> {
@@ -107,7 +110,7 @@ function matchesTerms(result: SearchResult, terms: string): boolean {
 
 /** Number of our search sources that know the work: the main entry of a series tends to be on all. */
 function sourceCount(result: SearchResult): number {
-  return refsOf(result).filter(ref => (SOURCE_PRIORITY as readonly string[]).includes(ref.provider)).length
+  return refsOf(result).filter(ref => isSearchSource(ref.provider)).length
 }
 
 /**
@@ -158,7 +161,7 @@ export function createWorkIndex<T>(entries: T[], workOf: (entry: T) => Work) {
   const byTitle = new Map<string, T[]>()
   for (const entry of entries) {
     const work = workOf(entry)
-    for (const ref of refsOf(work)) byKey.set(`${ref.provider}:${ref.id}`, entry)
+    for (const key of workKeys(work)) byKey.set(key, entry)
     for (const title of titlesOf(work)) {
       const list = byTitle.get(title)
       if (list) list.push(entry)
@@ -167,8 +170,8 @@ export function createWorkIndex<T>(entries: T[], workOf: (entry: T) => Work) {
   }
   return {
     find(work: Work): T | undefined {
-      for (const ref of refsOf(work)) {
-        const hit = byKey.get(`${ref.provider}:${ref.id}`)
+      for (const key of workKeys(work)) {
+        const hit = byKey.get(key)
         if (hit) return hit
       }
       for (const title of titlesOf(work)) {
