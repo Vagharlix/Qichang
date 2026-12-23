@@ -1,0 +1,114 @@
+# Architecture
+
+How the site is built, how it is checked and published, and the traps already met. The working rules are in [AGENTS.md](../AGENTS.md), the commands in [CONTRIBUTING.md](../CONTRIBUTING.md), the reasons behind the product in [decisions/](decisions/), running it on a server in [deployment.md](deployment.md).
+
+## Overview
+
+One Nuxt 4 application, one Docker image:
+
+- **In the browser**: everything about lists. They are stored in IndexedDB, edited, imported and exported there. Searches and imports call AniList and Kitsu directly.
+- **On the server** (Nitro, `node-server` preset): the pages, a proxy with a disk cache for cover images, and two relays for the sources a browser cannot call (MangaUpdates, RanobeDB). No database, no account, no secret.
+
+`/` and `/about` are prerendered; `/lists` and `/lists/:id` are browser-only (`ssr: false`), since lists only exist there. `/editor` redirects to `/lists`.
+
+## Code map
+
+| Folder | Role |
+| --- | --- |
+| `app/pages/` | home, about, the library (`lists/index.vue`), the editor (`lists/[id].vue`) |
+| `app/components/tier/` | the board: `TierBoard` (cover menu), `TierRow` (label, tier editor), `TierItemCard` (cover, keyboard), `TierReserve` (Unranked), `TierItemPreview` (details of an item or of a search result) |
+| `app/components/search/` | `SearchPanel`, `SearchResultCard`, adding by hand |
+| `app/components/import/` | `ImportModal`: source → review (statuses, placement) → add; `ImportWorkLinks`: the works left out, linked to their page |
+| `app/components/library/` | library cards, new list window |
+| `app/components/CoverImage.vue` | the only `<img>` for covers |
+| `app/composables/` | `useLibrary` (live summaries), `useWorkSearch` (search as you type), `useMediaDetails` (preview details) |
+| `app/stores/tierlist.ts` | the open list: changes, autosave, announcements for screen readers |
+| `app/utils/` | pure logic and browser services: list operations, storage, exports |
+| `app/utils/search/` | AniList and Kitsu clients, sources per category, merge without duplicates |
+| `app/utils/import/` | MyAnimeList file parser, AniList list and MAL work lookups, import plan |
+| `shared/types/`, `shared/schemas/` | `TierList` and its validation |
+| `shared/utils/` | image hosts, text cleaning, security headers |
+| `server/api/`, `server/utils/` | `/api/img`, `/api/mangaupdates/*`, `/api/ranobedb/*`, per-visitor limits, source budgets, image cache |
+
+## Lists and storage
+
+A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items` record: each item keeps a snapshot of its work (`MediaSummary`: titles, cover address, year, ids on every known source), so a list opens without any request.
+
+- **Storage**: Dexie, tables `lists` and `details` (`app/utils/db.ts`). IndexedDB cannot store Vue proxies: `plainList()` before every write.
+- **Autosave**: the store writes 400 ms after the last change, and at once when the page is hidden or closed. Opening a list goes through `parseTierList`, which repairs placements.
+- **Library**: `useLibrary` follows the table (`liveQuery`) and builds summaries.
+- **Shared file**: the `.json` export is the list itself. An import always gets a new id, so nothing is overwritten.
+- **Works added by hand**: provider `custom`, a random id, a cover reduced in the browser and kept in the list as a data URL.
+
+## Finding works
+
+`app/utils/search/sources.ts` gives the sources of a category, best first:
+
+| Category | Sources |
+| --- | --- |
+| Anime | AniList, Kitsu |
+| Manga, Manhwa / Manhua / Webtoon | AniList, MangaUpdates |
+| Light novel / Web novel | AniList, RanobeDB, MangaUpdates |
+
+- They are queried in parallel, 350 ms after the last key. Answers are shown as they arrive and kept in memory.
+- `mergeResults` folds the same work into one result: shared ids first, then normalized titles with years at most 3 apart. The best source describes it, the others complete it. Secondary sources search loosely, so their extra results are kept only when they contain every search term.
+- **AniList** allows about 30 requests a minute per visitor. Its `Retry-After` is not readable from a script; `X-RateLimit-Reset` is.
+- **MangaUpdates and RanobeDB** send no CORS headers, hence our routes. Answers are cached on the server (searches 1 h, work pages 24 h, 20 MB at most) and requests stay under 60 a minute per source.
+- **Details** (summary, genres) are fetched for the preview only and cached 7 days in IndexedDB. For a RanobeDB work they bring its AniList and MAL ids after it was added: if they reveal a duplicate, the new item is removed.
+
+## Importing a list
+
+1. **Read**: a public AniList list by user name (`MediaListCollection`, 500 per block), or a MyAnimeList export file (`.xml` or `.xml.gz`, parsed in the browser).
+2. **Find** the works of a MAL export: AniList by MAL id (50 per request), then Kitsu by MAL id, then, for manga, MangaUpdates by exact title (200 lookups at most). When a source asks to slow down, the import waits and says for how long.
+3. **Plan** (`planImport`, pure): works of another category, unchecked statuses (*Planning* by default) and works already in the list are set aside and counted.
+4. **Review and add**: everything in Unranked by default, or placed by score: the user's own score range is split between the tiers.
+
+An AniList manga list also holds manhwa and novels, and a MAL export does not say which is which: `categoryOf` sorts them.
+
+## Image export
+
+The picture is drawn on a 2D canvas (`app/utils/exportImage.ts`), 8 covers loading at a time, at twice the screen size but at most 16,000 px a side. *Export image* saves a PNG, or a JPEG when the PNG would weigh over 8 MB ([decision 0014](decisions/0014-lighter-image-for-big-lists.md)). A cover served without CORS headers taints the canvas and makes the export fail, which is why every other cover goes through `/api/img`.
+
+## Server
+
+- **`/api/img`** fetches a cover from a listed host (`shared/utils/images.ts`) and keeps it on disk: 30 days, `NUXT_IMAGE_CACHE_MAX_MB` at most, oldest deleted first. The query string is dropped, so a cover has one copy.
+- **Limits** ([decision 0013](decisions/0013-caps-and-visitor-limits.md)): per visitor (`RATE_RULES`, token buckets) and per source (`upstream.ts`). Covers already in the cache are not limited. The visitor's address comes from `X-Forwarded-For` only with `NUXT_TRUST_PROXY=true`.
+- **Headers**: a Content-Security-Policy and its companions on every response, in production only (Vite loads code in ways the policy would block). HSTS is set by the HTTPS proxy.
+
+## Continuous integration
+
+On every pull request and every push to `dev`:
+
+- **`checks.yml`, job `checks`**: ESLint, typecheck (app, server and tests), unit tests, production build.
+- **`checks.yml`, job `docker`**: builds the amd64 image, publishes nothing.
+- **`e2e.yml`**: the Playwright suite against the production build. The report and traces are uploaded on failure.
+- **SonarQube Cloud** analyses every pull request automatically (check *SonarCloud Code Analysis*).
+
+## Release pipeline
+
+`release.yml` publishes a version when its notes are merged into `dev`: the image `ghcr.io/vagharlix/tiermaker` for amd64 and arm64 (`X.Y.Z`, `X.Y`, `latest`), then a GitHub release tagged `vX.Y.Z` whose text is the notes followed by `.github/release-install.md`. The version comes from `package.json`; nothing happens when its tag already exists.
+
+- A pushed `v*` tag, or *Run workflow* with a tag, publishes the same way. A `-beta.N` version is a pre-release without the `latest` tag.
+- Only the runtime stage runs under arm64 emulation: the Nuxt build is plain JavaScript and is built once.
+- On the 3rd of each month, the image of the last stable version is rebuilt on an up-to-date Node and Debian, under the same tags.
+
+## Cloud sessions
+
+- `.claude/hooks/session-start.sh` installs the dependencies, again only when the lockfile, `package.json` or the script change.
+- Everything runs there, end-to-end tests included: Chromium is preinstalled, at the version `@playwright/test` is pinned to. Do not run `playwright install`.
+- Node's `fetch` ignores the session's proxy: start the server with `NODE_USE_ENV_PROXY=1` so `/api/img` and the two relays can go out.
+- `docker build` behind that proxy: `--network host`, `--build-arg HTTPS_PROXY=$HTTPS_PROXY`, `--secret id=extra_ca,src=/root/.ccr/ca-bundle.crt`.
+
+## Known pitfalls
+
+- **vue-draggable-plus replaces the array** (it emits a copy) instead of mutating it: always a `v-model` on a get/set `computed` that goes through the store (`setContainerItems`), never `:model-value` alone.
+- **A component rendered in a SortableJS list has exactly one root element and no HTML comment at the root of its template.** Otherwise Vue makes it a fragment in development and can no longer remove the node SortableJS moved: covers appear twice while the state is right.
+- **SortableJS runs with `forceFallback`** (emulated pointer events), the same for every pointer and drivable by Playwright, unlike native drag and drop. It samples the pointer every 50 ms: move the mouse in small steps in a test (`dragWithMouse`).
+- **A search result dropped into a tier** arrives in the `v-model` under a temporary id (`result:…`), which `setContainerItems` replaces with a real item.
+- **Covers are requested in one CORS mode only**, through `<CoverImage>`: see [the lost covers analysis](history/COVER-CORS-CACHE-RCA.md).
+- **The Content-Security-Policy exists in production only**: a new API or image host works with `pnpm dev` and is blocked once built. Zod runs in `jitless` mode because the policy forbids `new Function`.
+- **`crypto.randomUUID` is missing over plain HTTP**: use `newId()`.
+- **`NewListModal` is `<LibraryNewListModal>`** in templates: Nuxt adds the folder name.
+- **The image cache path is relative to the working directory** of the server: `/app/.data` in the image, a volume.
+- **Nitro's default in-memory cache never forgets**: the `cache` storage is an LRU capped at 20 MB.
+- **`@playwright/test` is pinned** (1.63.0) to the Chromium of the cloud sessions. **TypeScript is pinned** to 6.0.3: `vue-tsc` does not support version 7 yet.

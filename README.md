@@ -157,7 +157,8 @@ Open an [issue](https://github.com/Vagharlix/TierMaker/issues) with a screenshot
 ## Documentation
 
 - [Deployment](docs/deployment.md): Docker, Docker Compose, HTTPS with Caddy, updates.
-- [Development](docs/development.md): project layout, run and test, releases, README screenshots.
+- [Contributing](CONTRIBUTING.md): set up a checkout, run the tests, publish, retake the README screenshots.
+- [License](LICENSE): the code is under the MIT License. Work data, covers and trademarks belong to their owners.
 
 ## Built with AI
 
