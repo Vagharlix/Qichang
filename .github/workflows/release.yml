@@ -167,8 +167,9 @@ jobs:
           # Toujours la dernière image de base ; sans cache pour la reconstruction mensuelle.
           pull: true
           no-cache: ${{ needs.plan.outputs.rebuild == 'true' }}
+          # Lit le cache sans l'écrire : le job docker de checks.yml l'écrit en même temps sur
+          # le même commit, et deux écritures simultanées font échouer la construction.
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   # Une seule publication, une fois l'image poussée.
   release:
