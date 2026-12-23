@@ -187,7 +187,7 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
             <USwitch id="include-unranked" v-model="includeUnranked" label="Include unranked" size="sm" />
             <UButton id="export-image" icon="i-lucide-image-down" :label="exportLabel" :loading="exporting" :disabled="!store.list.tiers.length" title="PNG, or a lighter JPEG when the PNG would weigh over 8 MB" @click="exportImage()" />
             <UDropdownMenu :items="shareItems" :content="{ align: 'end' }" :ui="{ content: 'w-80', itemDescription: 'whitespace-normal' }">
-              <UButton id="share" icon="i-lucide-share-2" label="Share" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" />
+              <UButton data-action="share" icon="i-lucide-share-2" label="Share" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" />
             </UDropdownMenu>
           </div>
         </div>

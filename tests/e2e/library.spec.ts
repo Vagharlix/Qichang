@@ -57,7 +57,7 @@ test('shares a list as a file that a friend imports', async ({ page, browser, ba
   await page.keyboard.press('2')
   await waitForSave(page)
 
-  await page.locator('#share').click()
+  await action(page, 'share').click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('[data-share="json"]').click(),
