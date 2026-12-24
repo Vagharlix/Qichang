@@ -2,7 +2,7 @@
 // Garder un seul élément racine et aucun commentaire à la racine : SortableJS associe les enfants
 // du DOM aux index du tableau, et un commentaire ferait du composant un fragment, que Vue ne sait
 // plus retirer une fois que SortableJS a déplacé son élément.
-import { focusSibling } from '~/utils/focus'
+import { focusItem, focusSibling } from '~/utils/focus'
 import { ITEM_SIZES } from '~/utils/tierPresets'
 import { displayTitle } from '~/utils/tierlistOps'
 
@@ -14,10 +14,6 @@ const size = computed(() => ITEM_SIZES[store.list.settings.itemSize])
 const title = computed(() => item.value ? displayTitle(item.value.media, store.list.settings.titleLanguage) : '')
 const selected = computed(() => store.selectedItemId === props.itemId)
 const imageFailed = ref(false)
-
-function focusItem(id: string) {
-  nextTick(() => document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`)?.focus())
-}
 
 /**
  * Équivalent au clavier du glisser-déposer (SortableJS n'en a pas) : 1-9 → tier n, 0 → Unranked,

@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import type { SearchResult } from '#shared/types/search'
-import type { MediaSummary, Tier, TierList } from '#shared/types/tierlist'
+import type { MediaSummary, Tier, TierItem, TierList } from '#shared/types/tierlist'
 import { parseTierList } from '#shared/schemas/tierlist'
 import { plural } from '#shared/utils/text'
 import { plainList, useDb } from '~/utils/db'
 import { loadDetails, rememberDetails } from '~/utils/details'
+import { movedItems } from '~/utils/history'
 import { newId } from '~/utils/ids'
 import { toMediaSummary } from '~/utils/search/merge'
 import type { TierPreset } from '~/utils/tierPresets'
@@ -34,12 +35,16 @@ export const useTierlistStore = defineStore('tierlist', () => {
   const selectedItem = computed(() =>
     selectedItemId.value ? list.value.items[selectedItemId.value] ?? null : null)
   const itemCount = computed(() => Object.keys(list.value.items).length)
+  const history = useListHistory(list)
 
-  // La date de modification suit le contenu, quelle que soit l'action ou le geste qui l'a changé.
+  // La date de modification et l'historique suivent le contenu, quelle que soit l'action ou le geste
+  // qui l'a changé.
   watch(
     () => [list.value.title, list.value.tiers, list.value.unrankedItemIds, list.value.items, list.value.settings],
     () => {
-      if (ready.value) list.value.updatedAt = new Date().toISOString()
+      if (!ready.value) return
+      list.value.updatedAt = new Date().toISOString()
+      history.record()
     },
     { deep: true },
   )
@@ -98,6 +103,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
       loadedId.value = parsed.list.id
       status.value = 'ready'
       saveState.value = 'saved'
+      history.restart()
       if (parsed.repaired.length) {
         console.warn('Stored list repaired', parsed.repaired)
         await save()
@@ -119,10 +125,31 @@ export const useTierlistStore = defineStore('tierlist', () => {
     return item ? ops.displayTitle(item.media, list.value.settings.titleLanguage) : 'Item'
   }
 
-  function announceLocation(itemId: string) {
+  function announceLocation(itemId: string, prefix = '') {
     const location = ops.locateItem(list.value, itemId)
     if (!location) return
-    announcement.value = `${itemTitle(itemId)}: ${containerName(location.container)}, position ${location.index + 1}`
+    announcement.value = `${prefix}${itemTitle(itemId)}: ${containerName(location.container)}, position ${location.index + 1}`
+  }
+
+  /**
+   * Annule ou rétablit le dernier changement, quel qu'il soit, et dit ce qui a bougé. Renvoie
+   * l'œuvre concernée s'il n'y en a qu'une, pour lui donner le focus.
+   */
+  function travel(direction: 'undo' | 'redo', focusedId?: string): string | null {
+    const step = ready.value ? history.step(direction) : null
+    if (!step) return null
+    const done = direction === 'undo' ? 'Undone' : 'Redone'
+    const moved = movedItems(step.before, step.after, focusedId)
+    if (moved.length !== 1) {
+      announcement.value = moved.length
+        ? `${done}: ${plural(moved.length, 'work')} changed`
+        : `${done}. ${step.left ? plural(step.left, 'change') : 'Nothing'} left to ${direction}`
+      return null
+    }
+    const itemId = moved[0]!
+    if (list.value.items[itemId]) announceLocation(itemId, `${done}. `)
+    else announcement.value = `${done}. ${ops.displayTitle(step.before.items[itemId]!.media, list.value.settings.titleLanguage)} removed`
+    return itemId
   }
 
   function moveItem(itemId: string, container: ops.ContainerId, index?: number) {
@@ -199,11 +226,11 @@ export const useTierlistStore = defineStore('tierlist', () => {
     announceLocation(item.id)
     // Ajouté depuis l'aperçu : continuer à l'afficher, désormais comme élément de la liste.
     if (candidate.value === result) select(item.id)
-    void completeItem(item.id, result)
+    void completeItem(list.value.items[item.id]!, result)
     return added
   }
 
-  async function completeItem(itemId: string, result: SearchResult) {
+  async function completeItem(item: TierItem, result: SearchResult) {
     let details = result.details ?? null
     try {
       if (details) await rememberDetails(result.ref, details)
@@ -212,20 +239,21 @@ export const useTierlistStore = defineStore('tierlist', () => {
     catch {
       return
     }
-    const item = list.value.items[itemId]
-    if (!details || !item) return
+    if (!details) return
     const known = new Set([item.media.ref, ...item.media.crossRefs].map(ref => ref.provider))
     const extra = details.crossRefs.filter(ref => !known.has(ref.provider))
     if (!extra.length) return
     item.media.crossRefs.push(...extra.map(ref => ({ ...ref })))
     // Les nouveaux identifiants peuvent révéler que l'œuvre était déjà là, venue d'une autre
     // source.
-    const others = { ...list.value, items: Object.fromEntries(Object.entries(list.value.items).filter(([id]) => id !== itemId)) }
+    const others = { ...list.value, items: Object.fromEntries(Object.entries(list.value.items).filter(([id]) => id !== item.id)) }
     const duplicate = ops.findDuplicateItem(others, item.media)
     if (duplicate) {
-      const title = itemTitle(itemId)
-      ops.removeItem(list.value, itemId)
-      if (selectedItemId.value === itemId) selectedItemId.value = duplicate.id
+      const title = itemTitle(item.id)
+      // Ni annuler ni rétablir ne doivent ramener un doublon.
+      history.forget(item.id)
+      if (!ops.removeItem(list.value, item.id)) return
+      if (selectedItemId.value === item.id) selectedItemId.value = duplicate.id
       announcement.value = `${title} was already in ${itemPlace(duplicate.id)}`
     }
   }
@@ -292,6 +320,7 @@ export const useTierlistStore = defineStore('tierlist', () => {
 
   return {
     list, status, ready, saveState, selectedItemId, selectedItem, itemCount, announcement, candidate,
+    canUndo: history.canUndo, canRedo: history.canRedo, travel,
     open, flush, moveItem, setContainerItems, announceLocation, moveItemVertically, moveItemHorizontally,
     removeItem, addMedia, addResult, dragResult, previewResult, importAdditions, addTier, removeTier, clearTier, moveTier, reorderTiers, announceTier,
     updateTier, select, itemTitle, itemPlace,
