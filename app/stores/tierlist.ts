@@ -77,7 +77,8 @@ export const useTierlistStore = defineStore('tierlist', () => {
 
   if (import.meta.client) {
     useEventListener(window, 'pagehide', () => {
-      if (ready.value && saveState.value !== 'saved') saveListOnExit(useDb(), list.value)
+      // Pas après une erreur : la liste a pu être supprimée depuis dans la bibliothèque.
+      if (ready.value && (saveState.value === 'pending' || saveState.value === 'saving')) saveListOnExit(useDb(), list.value)
     })
     useEventListener(document, 'visibilitychange', () => {
       if (document.visibilityState === 'hidden') void flush()
