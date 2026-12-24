@@ -6,7 +6,7 @@ import { useDb } from '~/utils/db'
 import { pruneDetails } from '~/utils/details'
 import { createList, createSampleList, deleteList, duplicateList, importList, renameList, type ListSummary } from '~/utils/library'
 
-useHead({ title: 'My tierlists · TierMaker' })
+useHead({ title: 'My tierlists · Qichang' })
 
 const { lists, error } = useLibrary()
 const toast = useToast()
@@ -108,7 +108,7 @@ async function importFile(file: File) {
     }
     const result = await importList(db, data)
     if (!result.ok) {
-      toast.add({ title: 'This file is not a TierMaker list', description: result.error, color: 'error' })
+      toast.add({ title: 'This file is not a Qichang list', description: result.error, color: 'error' })
       return
     }
     toast.add({

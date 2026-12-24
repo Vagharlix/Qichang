@@ -1,11 +1,11 @@
 # Deployment
 
-TierMaker is one Docker image, `ghcr.io/vagharlix/tiermaker`, for `linux/amd64` and `linux/arm64`. It needs no database and no secret: visitors' lists are saved in their own browsers. The server serves the site, relays MangaUpdates and RanobeDB requests (they cannot be called from a browser), and keeps a cache of cover images.
+Qichang is one Docker image, `ghcr.io/vagharlix/qichang`, for `linux/amd64` and `linux/arm64`. It needs no database and no secret: visitors' lists are saved in their own browsers. The server serves the site, relays MangaUpdates and RanobeDB requests (they cannot be called from a browser), and keeps a cache of cover images.
 
 ## Docker
 
 ```bash
-docker run -d --name tiermaker -p 127.0.0.1:3000:3000 -v tiermaker-data:/app/.data --restart unless-stopped ghcr.io/vagharlix/tiermaker:latest
+docker run -d --name qichang -p 127.0.0.1:3000:3000 -v qichang-data:/app/.data --restart unless-stopped ghcr.io/vagharlix/qichang:latest
 ```
 
 The site is then on port 3000 of this machine only: remove `127.0.0.1:` to open it to the local network (Docker publishes ports past the firewall). The image runs as the unprivileged `node` user and has a health check.
@@ -19,7 +19,7 @@ The site is then on port 3000 of this machine only: remove `127.0.0.1:` to open 
 
 ## Docker Compose with HTTPS (Caddy)
 
-[`deploy/`](../deploy) holds a ready-made setup: TierMaker behind [Caddy](https://caddyserver.com), which obtains and renews a Let's Encrypt certificate by itself.
+[`deploy/`](../deploy) holds a ready-made setup: Qichang behind [Caddy](https://caddyserver.com), which obtains and renews a Let's Encrypt certificate by itself.
 
 1. Point a DNS record (for example `tierlists.example.com`) at the server, with ports 80 and 443 open.
 2. Copy `deploy/compose.yaml` and `deploy/Caddyfile` to the server, and put your domain in the `Caddyfile`.
@@ -44,7 +44,12 @@ docker compose up -d
 
 or, without Compose, `docker pull` the new tag and recreate the container with the same volume. Nothing is migrated on the server: lists stay in browsers, and their format is checked and repaired when they are opened.
 
-Pin a version (`ghcr.io/vagharlix/tiermaker:0.1.0`) instead of `latest` to update only when you choose.
+Up to 0.3.1, the site was called TierMaker and its image `ghcr.io/vagharlix/tiermaker`, which gets no more updates. To move to the new image, keep the same address and port, so browsers find their lists again:
+
+- With Compose: `docker compose down`, take the new `compose.yaml` and `Caddyfile` of `deploy/` (put your domain back in), then `docker compose up -d`.
+- Without Compose: `docker rm -f tiermaker`, then the command above. The old volume only held covers: `docker volume rm tiermaker-data`.
+
+Pin a version (`ghcr.io/vagharlix/qichang:0.4.0`) instead of `latest` to update only when you choose.
 
 On the 3rd of each month, the image of the latest version is rebuilt on an up-to-date Node and Debian and published again under the same tags. Pull it once a month, for instance with this crontab line in the folder of `compose.yaml`:
 
@@ -66,4 +71,4 @@ GitHub pauses scheduled workflows after 60 days without activity on the reposito
 
 Searches and imports reach AniList and Kitsu directly from each visitor's browser, so AniList's rate limit (about 30 requests a minute) applies per visitor. MangaUpdates and RanobeDB requests go through the server, which caches them (searches for an hour, work pages for a day) and stays under 60 requests a minute per source; above that, visitors are asked to try again a moment later.
 
-The data sources are free and run by volunteers: TierMaker is meant for personal use and small groups of friends, not for a public service with heavy traffic. RanobeDB data is under the Open Database License, for non-commercial use.
+The data sources are free and run by volunteers: Qichang is meant for personal use and small groups of friends, not for a public service with heavy traffic. RanobeDB data is under the Open Database License, for non-commercial use.

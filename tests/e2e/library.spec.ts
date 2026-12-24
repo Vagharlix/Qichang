@@ -17,7 +17,7 @@ test('keeps changes after a reload', async ({ page }) => {
   await page.reload()
   await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
   await expect(page.locator('#list-title')).toHaveValue('My light novels')
-  await expect(page).toHaveTitle('My light novels · TierMaker')
+  await expect(page).toHaveTitle('My light novels · Qichang')
 })
 
 test('keeps a change made just before leaving the page', async ({ page }) => {
@@ -106,7 +106,7 @@ test('shares a list as a file that a friend imports', async ({ page, browser, ba
   ])
   expect(download.suggestedFilename()).toBe('light-novels-sample.json')
   const json = JSON.parse(await readFile((await download.path())!, 'utf8'))
-  expect(json).toMatchObject({ schemaVersion: 1, category: 'novel', exportedBy: 'TierMaker' })
+  expect(json).toMatchObject({ schemaVersion: 1, category: 'novel', exportedBy: 'Qichang' })
 
   // L'ami, dans un autre navigateur : l'importe depuis My tierlists et l'ouvre depuis le message.
   const friend = await browser.newPage({ baseURL })
@@ -151,7 +151,7 @@ test('backs up every list in one file and restores it elsewhere, without duplica
     page.waitForEvent('download'),
     page.locator('#back-up').click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/^tiermaker-backup-\d{4}-\d{2}-\d{2}\.json$/)
+  expect(download.suggestedFilename()).toMatch(/^qichang-backup-\d{4}-\d{2}-\d{2}\.json$/)
   const file = (await download.path())!
 
   // Dans un autre navigateur, tout revient, avec le classement.

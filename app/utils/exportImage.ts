@@ -319,7 +319,7 @@ export async function exportTierListImage(list: TierList, options: ImageExportOp
   ctx.font = `400 12px ${FONT}`
   ctx.fillStyle = COLORS.muted
   ctx.textAlign = 'left'
-  ctx.fillText('Made with TierMaker', PADDING, footerY)
+  ctx.fillText('Made with Qichang', PADDING, footerY)
   ctx.textAlign = 'right'
   ctx.fillText(layout.credits, layout.width - PADDING, footerY)
 

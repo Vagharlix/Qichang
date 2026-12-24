@@ -1,6 +1,6 @@
 ---
 name: ideas-to-issues
-description: Turn a list of ideas, feedback or review notes into separate TierMaker GitHub issues, one per independent outcome. Use when the owner pastes ideas or feedback and asks to file them ("fais des issues", "crée les tickets").
+description: Turn a list of ideas, feedback or review notes into separate Qichang GitHub issues, one per independent outcome. Use when the owner pastes ideas or feedback and asks to file them ("fais des issues", "crée les tickets").
 ---
 
 # Turn ideas into issues
@@ -10,7 +10,7 @@ description: Turn a list of ideas, feedback or review notes into separate TierMa
 - One issue per outcome that can be built, tested and reviewed on its own. Merge duplicates; split an item that mixes two outcomes.
 - Before filing a feature, check whether an existing feature already does it (keyboard shortcuts, the cover menu, list settings, duplicating a list, the *Share* menu, the imports, adding by hand). If it does, answer with how to do it instead of filing it.
 - Check `docs/decisions/`: an idea already rejected is answered with the decision, unless it brings new evidence.
-- Search the open and closed issues for each one (`gh api -X GET search/issues -f q='repo:Vagharlix/TierMaker <terms>'`); comment on an existing issue instead of opening a duplicate.
+- Search the open and closed issues for each one (`gh api -X GET search/issues -f q='repo:Vagharlix/Qichang <terms>'`); comment on an existing issue instead of opening a duplicate.
 
 ## 2. Write each issue
 
@@ -27,5 +27,5 @@ Never write the owner's name or other personal details in a title, a body or a c
 
 ## 3. File and report
 
-- Create them with `gh api repos/Vagharlix/TierMaker/issues -f title=… -f body=… -f 'labels[]=…'`.
+- Create them with `gh api repos/Vagharlix/Qichang/issues -f title=… -f body=… -f 'labels[]=…'`.
 - Reply to the owner in French with the list of issues (number, title, link) and the items not filed, with the reason.

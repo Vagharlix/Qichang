@@ -17,6 +17,6 @@
 - [ ] Simplification pass over the whole diff and `git diff --check`
 
 ## Checklist
-- [ ] I have read [CONTRIBUTING.md](https://github.com/Vagharlix/TierMaker/blob/dev/CONTRIBUTING.md) and the documentation of the area changed.
+- [ ] I have read [CONTRIBUTING.md](https://github.com/Vagharlix/Qichang/blob/dev/CONTRIBUTING.md) and the documentation of the area changed.
 - [ ] I understand the owner may decline a change that does not fit the site, however well it is made.
 - [ ] Accessibility (colour, contrast, focus, keyboard, screen reader, motion, font size, themes): labelled `accessibility`, with screenshots of both themes

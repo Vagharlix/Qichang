@@ -9,5 +9,5 @@ tierlists.example.com {
 		-Server
 	}
 
-	reverse_proxy tiermaker:3000
+	reverse_proxy qichang:3000
 }

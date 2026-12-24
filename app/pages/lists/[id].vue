@@ -18,7 +18,7 @@ const exportProgress = ref<{ loaded: number, total: number } | null>(null)
 const includeUnranked = ref(false)
 const importOpen = ref(false)
 
-useHead({ title: () => (store.ready ? `${store.list.title} · TierMaker` : 'TierMaker') })
+useHead({ title: () => (store.ready ? `${store.list.title} · Qichang` : 'Qichang') })
 
 watch(() => route.params.id, id => store.open(String(id)), { immediate: true })
 onBeforeRouteLeave(() => store.flush())

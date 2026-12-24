@@ -1,7 +1,7 @@
 services:
-  tiermaker:
+  qichang:
     build: .
-    image: tiermaker:latest
+    image: qichang:latest
     restart: unless-stopped
     ports:
       # This machine only: Docker opens published ports past the firewall. Remove "127.0.0.1:" to

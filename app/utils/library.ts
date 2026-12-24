@@ -1,7 +1,7 @@
 /** Opérations sur l'ensemble des listes enregistrées. */
 import type { Category, TierList } from '#shared/types/tierlist'
 import { parseTierList } from '#shared/schemas/tierlist'
-import { plainList, requestPersistentStorage, type TierMakerDb } from './db'
+import { plainList, requestPersistentStorage, type QichangDb } from './db'
 import { newId } from './ids'
 import { SAMPLE_NOVELS } from './sampleData'
 import { addMedia, createTierList } from './tierlistOps'
@@ -34,21 +34,21 @@ export function summarizeList(list: TierList): ListSummary {
   }
 }
 
-export async function createList(db: TierMakerDb, category: Category, title?: string): Promise<TierList> {
+export async function createList(db: QichangDb, category: Category, title?: string): Promise<TierList> {
   const list = createTierList(category, title?.trim() || `My ${CATEGORY_LABELS[category].split(' / ')[0]!.toLowerCase()} tierlist`)
   await db.lists.add(plainList(list))
   void requestPersistentStorage()
   return list
 }
 
-export async function createSampleList(db: TierMakerDb): Promise<TierList> {
+export async function createSampleList(db: QichangDb): Promise<TierList> {
   const list = createTierList('novel', 'Light novels (sample)')
   for (const media of SAMPLE_NOVELS) addMedia(list, media)
   await db.lists.add(plainList(list))
   return list
 }
 
-export async function duplicateList(db: TierMakerDb, id: string): Promise<TierList | undefined> {
+export async function duplicateList(db: QichangDb, id: string): Promise<TierList | undefined> {
   const source = await db.lists.get(id)
   if (!source) return undefined
   const now = new Date().toISOString()
@@ -57,11 +57,11 @@ export async function duplicateList(db: TierMakerDb, id: string): Promise<TierLi
   return copy
 }
 
-export async function renameList(db: TierMakerDb, id: string, title: string): Promise<void> {
+export async function renameList(db: QichangDb, id: string, title: string): Promise<void> {
   await db.lists.update(id, { title: title.trim().slice(0, 200) || 'Untitled', updatedAt: new Date().toISOString() })
 }
 
-export async function deleteList(db: TierMakerDb, id: string): Promise<void> {
+export async function deleteList(db: QichangDb, id: string): Promise<void> {
   await db.lists.delete(id)
 }
 
@@ -71,7 +71,7 @@ export type ImportListResult = { ok: true, list: TierList, repaired: string[] } 
  * Enregistre une liste lue dans un fichier JSON. Elle reçoit toujours un nouvel identifiant : rien
  * n'est écrasé.
  */
-export async function importList(db: TierMakerDb, data: unknown): Promise<ImportListResult> {
+export async function importList(db: QichangDb, data: unknown): Promise<ImportListResult> {
   const parsed = parseTierList(data)
   if (!parsed.ok) return parsed
   const list: TierList = { ...parsed.list, id: newId(), updatedAt: new Date().toISOString() }

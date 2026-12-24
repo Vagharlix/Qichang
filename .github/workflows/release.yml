@@ -1,7 +1,7 @@
 name: Release
 
 # Versions numérotées : une release GitHub par version (tag vX.Y.Z) avec des notes,
-# et l'image Docker du site sur ghcr.io/vagharlix/tiermaker (amd64 + arm64),
+# et l'image Docker du site sur ghcr.io/vagharlix/qichang (amd64 + arm64),
 # étiquetée X.Y.Z, X.Y et latest.
 # Une release part :
 #  - quand un push sur dev ajoute ou modifie des notes docs/releases/X.Y.Z.md : la
@@ -160,7 +160,7 @@ jobs:
             type=raw,value=latest,enable=${{ needs.plan.outputs.publish == 'true' && needs.plan.outputs.prerelease != 'true' }}
             type=sha,enable=${{ needs.plan.outputs.publish != 'true' }}
           labels: |
-            org.opencontainers.image.title=TierMaker
+            org.opencontainers.image.title=Qichang
             org.opencontainers.image.version=${{ needs.plan.outputs.version }}
 
       - name: Build (and push)
@@ -209,7 +209,7 @@ jobs:
         with:
           tag_name: ${{ needs.plan.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: TierMaker ${{ needs.plan.outputs.tag }}
+          name: Qichang ${{ needs.plan.outputs.tag }}
           prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           body_path: notes.md
 
