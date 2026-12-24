@@ -95,11 +95,18 @@ export async function itemIds(container: Locator): Promise<string[]> {
   return container.locator('[data-item-id]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.itemId!))
 }
 
+interface DragOptions {
+  x?: number
+  y?: number
+  /** Ce qui se passe pendant le glissement, juste avant de lâcher. */
+  beforeDrop?: () => Promise<void>
+}
+
 /**
  * Glisse à la souris par petits pas. SortableJS (mode de repli) lit la position du pointeur toutes
  * les 50 ms : un saut instantané lui échapperait.
  */
-export async function dragWithMouse(page: Page, source: Locator, target: Locator, { x = 30, y = 40 } = {}) {
+export async function dragWithMouse(page: Page, source: Locator, target: Locator, { x = 30, y = 40, beforeDrop }: DragOptions = {}) {
   const from = (await source.boundingBox())!
   const to = (await target.boundingBox())!
   const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
@@ -111,6 +118,7 @@ export async function dragWithMouse(page: Page, source: Locator, target: Locator
     await page.waitForTimeout(25)
   }
   await page.waitForTimeout(120)
+  await beforeDrop?.()
   await page.mouse.up()
 }
 

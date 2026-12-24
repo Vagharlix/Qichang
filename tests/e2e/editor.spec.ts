@@ -192,6 +192,27 @@ test('undoes and redoes a drag, a removal, a deleted tier and a renaming, one st
   await expect(undo).toBeDisabled()
 })
 
+test('ignores undo while a cover is dragged or a window hides the list', async ({ page }) => {
+  await openSample(page)
+  const [a, b] = await itemIds(unranked(page))
+  await card(page, a).focus()
+  await page.keyboard.press('1')
+
+  await dragWithMouse(page, card(page, b), tier(page, 1), { beforeDrop: () => page.keyboard.press('Control+z') })
+  await expect.poll(() => itemIds(tier(page, 1))).toEqual([b])
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await expect(page.locator('[data-item-id]')).toHaveCount(12)
+
+  await page.locator('#open-import').click()
+  await page.locator('#import-form [role="radio"][value="mal"]').click()
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#import-form')).toHaveCount(0)
+  await expect.poll(() => itemIds(tier(page, 1))).toEqual([b])
+  await page.keyboard.press('Control+z')
+  await expect(tier(page, 1).locator('[data-item-id]')).toHaveCount(0)
+})
+
 function pngSize(png: Buffer) {
   expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
