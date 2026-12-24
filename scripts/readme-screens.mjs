@@ -101,7 +101,7 @@ await settle(page)
 
 await page.goto(`${BASE_URL}/lists`)
 await settle(page)
-await page.setViewportSize({ width: 1280, height: 420 })
+await page.setViewportSize({ width: 1280, height: 440 })
 await shot(page, 'library.jpg')
 await desktop.close()
 

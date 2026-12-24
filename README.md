@@ -66,6 +66,8 @@ Type a title and results come from **AniList**, and also from **Kitsu** for anim
 
 The search, the details of the selected work and *Unranked* stay in a column next to the tiers, so any cover can be dragged into any tier at any time, even after importing hundreds of works. Everything also works with the keyboard: <kbd>/</kbd> goes to the search box, <kbd>1</kbd>–<kbd>9</kbd> send the focused cover to that tier, <kbd>0</kbd> back to *Unranked*, <kbd>Alt</kbd> + arrows move it around. A right-click opens a menu with the same actions.
 
+Changed your mind? <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes the last change and <kbd>Ctrl</kbd> + <kbd>Y</kbd> redoes it (<kbd>⌘</kbd> on a Mac), or use the two buttons above the tiers. It goes back up to 100 steps, and takes back a deleted tier or a whole import at once.
+
 ### Import your AniList or MyAnimeList list
 
 <p align="center">
@@ -82,13 +84,13 @@ Type your AniList username (public lists, no sign-in) or choose the export file 
 
 No link to create and no account: *Share* downloads a file to send.
 
-- **Tierlist file (.json)**: your friend opens it with *Import file* in *My tierlists* (or drops it on that page) and gets the whole list, to look at or rank their own way. It is also how you keep a copy or move a list to another browser.
+- **Tierlist file (.json)**: your friend opens it with *Import file* in *My tierlists* (or drops it on that page) and gets the whole list, to look at or rank their own way.
 - **Image** to post anywhere, with or without the *Unranked* row (*Export image*). It is a PNG, or a JPEG about 5 times lighter when the PNG would weigh over 8 MB (a 1,000-cover list: 8 MB instead of 44 MB). *Share* offers both formats if you want one in particular.
 - **Spreadsheet (.csv)** with tiers, ranks, titles and ids.
 
 ### Your lists stay with you
 
-No account, no cookies, no ads, no tracking. Lists are saved in your browser as you go, and never sent to the server. The site only relays what browsers cannot fetch themselves: MangaUpdates and RanobeDB searches and summaries, and covers.
+No account, no cookies, no ads, no tracking. Lists are saved in your browser as you go, and never sent to the server. *Back up all* in *My tierlists* puts every list in one file, to keep a copy or move to another computer. The site only relays what browsers cannot fetch themselves: MangaUpdates and RanobeDB searches and summaries, and covers.
 
 ### Made for computers
 
@@ -111,7 +113,7 @@ TierMaker is made for a computer screen, with a mouse and a keyboard. Light and 
 <details>
 <summary><b>Where are my lists, and how do I move them to another device?</b></summary>
 
-In the browser you made them in (IndexedDB). Clearing the site's data deletes them. To keep a copy or use them elsewhere, export each list as a .json file (*Share* menu, or the list's menu in *My tierlists*) and open it with *Import file* on the other device.
+In the browser you made them in (IndexedDB). Clearing the site's data deletes them. To keep a copy or use them elsewhere, click *Back up all* in *My tierlists*: it saves every list in one file. Open that file with *Import file*, in this browser or on the other device: the missing lists come back, and nothing is replaced.
 </details>
 
 <details>
@@ -147,7 +149,7 @@ Its image could not be loaded when the picture was made (the source was down, or
 <details>
 <summary><b>Can I host it without a domain or HTTPS?</b></summary>
 
-Yes, it works over plain HTTP on a local network. Browsers may evict the saved lists more easily on a site without HTTPS, so export the ones you care about.
+Yes, it works over plain HTTP on a local network. Browsers may evict the saved lists more easily on a site without HTTPS, so keep a backup (*Back up all* in *My tierlists*).
 </details>
 
 ## Report a bug or suggest an idea
