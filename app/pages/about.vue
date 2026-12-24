@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SOURCES } from '#shared/utils/sources'
 
-useHead({ title: 'About · TierMaker' })
+useHead({ title: 'About · Qichang' })
 
 const sources = Object.values(SOURCES).flatMap(({ name, credit }) => credit ? { name, ...credit } : [])
 </script>
@@ -12,10 +12,10 @@ const sources = Object.values(SOURCES).flatMap(({ name, credit }) => credit ? { 
     <main class="mx-auto max-w-3xl space-y-8 px-4 py-8">
       <section class="space-y-3">
         <h1 class="text-3xl font-bold">
-          About TierMaker
+          About Qichang
         </h1>
         <p>
-          TierMaker makes personal tierlists of anime, manga, manhwa / manhua / webtoons and light / web novels.
+          Qichang makes personal tierlists of anime, manga, manhwa / manhua / webtoons and light / web novels.
           It is free, has no ads and needs no account.
         </p>
       </section>
@@ -56,7 +56,7 @@ const sources = Object.values(SOURCES).flatMap(({ name, credit }) => credit ? { 
           </li>
         </ul>
         <p class="text-sm text-muted">
-          TierMaker is not affiliated with, endorsed by or sponsored by any of these sites.
+          Qichang is not affiliated with, endorsed by or sponsored by any of these sites.
         </p>
       </section>
     </main>

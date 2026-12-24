@@ -1,6 +1,6 @@
 ---
 name: release
-description: Prepare a published TierMaker version (number, release notes, pull request to dev, following the Release workflow). Use when the owner asks to publish, ship or prepare a version ("fais une v0.4.0", "publie", "release").
+description: Prepare a published Qichang version (number, release notes, pull request to dev, following the Release workflow). Use when the owner asks to publish, ship or prepare a version ("fais une v0.4.0", "publie", "release").
 ---
 
 # Publish a version
@@ -27,13 +27,13 @@ The `.github/workflows/release.yml` workflow publishes when a pull request that 
 
 - A `claude/*` branch, one commit `chore(release): vX.Y.Z`, a draft pull request to `dev` with the notes in its body.
 - Green CI and the merge gate of [AGENTS.md](../../../AGENTS.md#reviewable-pull-requests). Tell the owner in French what the version changes, what was checked and what was not.
-- The owner merges (or says "fusionne"). Then follow the *Release* run: `gh api "repos/Vagharlix/TierMaker/actions/workflows/release.yml/runs?branch=dev&event=push&per_page=3"`.
+- The owner merges (or says "fusionne"). Then follow the *Release* run: `gh api "repos/Vagharlix/Qichang/actions/workflows/release.yml/runs?branch=dev&event=push&per_page=3"`.
 
 ## 5. Check the publication
 
-- The release: `gh api repos/Vagharlix/TierMaker/releases/tags/vX.Y.Z --jq .body` = the notes + `---` + `.github/release-install.md`.
-- The image, without signing in: `docker pull ghcr.io/vagharlix/tiermaker:X.Y.Z`, the tags `X.Y` and `latest` on the same digest, both platforms (`docker buildx imagetools inspect`). Start it, wait for the health check, open `/`, `/lists` and `/about`.
-- `main` moved: `gh api repos/Vagharlix/TierMaker/branches/main --jq .commit.sha` = `git rev-parse 'vX.Y.Z^{commit}'` after `git fetch --tags` (not for a pre-release).
+- The release: `gh api repos/Vagharlix/Qichang/releases/tags/vX.Y.Z --jq .body` = the notes + `---` + `.github/release-install.md`.
+- The image, without signing in: `docker pull ghcr.io/vagharlix/qichang:X.Y.Z`, the tags `X.Y` and `latest` on the same digest, both platforms (`docker buildx imagetools inspect`). Start it, wait for the health check, open `/`, `/lists` and `/about`.
+- `main` moved: `gh api repos/Vagharlix/Qichang/branches/main --jq .commit.sha` = `git rev-parse 'vX.Y.Z^{commit}'` after `git fetch --tags` (not for a pre-release).
 
 ## Known failures
 

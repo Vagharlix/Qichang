@@ -16,10 +16,12 @@ export interface StoredDetails {
   fetchedAt: number
 }
 
-export class TierMakerDb extends Dexie {
+export class QichangDb extends Dexie {
   lists!: EntityTable<TierList, 'id'>
   details!: EntityTable<StoredDetails, 'key'>
 
+  // « tiermaker » est l'ancien nom du site : renommer la base ferait disparaître les listes déjà
+  // enregistrées.
   constructor(name = 'tiermaker') {
     super(name)
     this.version(1).stores({
@@ -29,11 +31,11 @@ export class TierMakerDb extends Dexie {
   }
 }
 
-let instance: TierMakerDb | undefined
+let instance: QichangDb | undefined
 
 /** La base du site, ouverte à la première utilisation (navigateur seulement). */
-export function useDb(): TierMakerDb {
-  instance ??= new TierMakerDb()
+export function useDb(): QichangDb {
+  instance ??= new QichangDb()
   return instance
 }
 
@@ -46,7 +48,7 @@ export function plainList(list: TierList): TierList {
  * Écrit une liste pendant que la page se ferme. Le navigateur abandonne alors les écritures en
  * cours, sauf si elles sont validées sans attendre leur réponse, ce que Dexie ne sait pas faire.
  */
-export function saveListOnExit(db: TierMakerDb, list: TierList): void {
+export function saveListOnExit(db: QichangDb, list: TierList): void {
   const transaction = db.backendDB().transaction('lists', 'readwrite')
   transaction.objectStore('lists').put(plainList(list))
   transaction.commit()
