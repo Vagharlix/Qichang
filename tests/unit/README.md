@@ -17,6 +17,7 @@ An index of the Vitest suites with what each one proves. The commands are in [CO
 - `history.test.ts`: states kept for undo and redo: what they bring back, their independence from the list, typing grouped into one step, which works moved between two states, a work taken out of a state.
 - `tierlistSchema.test.ts`: validation and repair of a stored or imported list: other versions refused, colours, covers from unknown hosts dropped, unknown, duplicated or missing placements, items of another category.
 - `library.test.ts`: create, rename, duplicate, delete, sample and import of a list on an in-memory IndexedDB.
+- `backup.test.ts`: backup and restore of every list: nothing duplicated or replaced, unreadable lists named, the message shown.
 - `manualWork.test.ts`: works added by hand: cover resizing, title and year, survival of the cover through the schema and the export.
 
 ### Finding works

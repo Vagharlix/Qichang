@@ -94,7 +94,9 @@ async function restore(data: unknown) {
     return
   }
   const color = result.unreadable.length ? 'warning' : result.added ? 'success' : 'neutral'
-  toast.add({ ...restoreSummary(result), color })
+  const summary = restoreSummary(result)
+  // Le temps de lire les titres cités.
+  toast.add({ ...summary, color, duration: summary.description ? 15_000 : undefined })
 }
 
 async function importFile(file: File) {

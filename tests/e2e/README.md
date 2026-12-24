@@ -36,6 +36,7 @@ A button that opens a menu takes a `data-action`, never an `id`: the menu is nam
 - Changes kept after a reload.
 - Lists created, renamed, duplicated and deleted.
 - A list shared as a file and imported by someone else, in a separate browser profile, by dropping it on the page.
+- Every list backed up in one file, restored in a separate browser profile, then restored again: only the list deleted since comes back.
 - A file that is not a tierlist refused; an unknown list and the old editor address.
 - Covers seen in the library can still be drawn in the export (see [the analysis](../../docs/history/COVER-CORS-CACHE-RCA.md)); the live variant runs it on the real CDNs.
 

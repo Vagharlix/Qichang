@@ -102,6 +102,7 @@ test('backs up every list in one file and restores it elsewhere, without duplica
   const [a] = await itemIds(unranked(page))
   await card(page, a).focus()
   await page.keyboard.press('2')
+  await waitForSave(page)
   await newList(page, 'manhwa', 'Webtoons')
   await page.locator('nav a[href="/lists"]').click()
   const [download] = await Promise.all([
