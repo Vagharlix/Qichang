@@ -14,6 +14,7 @@ An index of the Vitest suites with what each one proves. The commands are in [CO
 ### Lists
 
 - `tierlistOps.test.ts`: creation, adding (one category per list, no duplicate by id or by title), moves (index, edges, vertical, horizontal), tiers (add, remove, reorder without losing any), displayed title per language.
+- `history.test.ts`: states kept for undo and redo: what they bring back, their independence from the list, typing grouped into one step, which works moved between two states, a work taken out of a state.
 - `tierlistSchema.test.ts`: validation and repair of a stored or imported list: other versions refused, colours, covers from unknown hosts dropped, unknown, duplicated or missing placements, items of another category.
 - `library.test.ts`: create, rename, duplicate, delete, sample and import of a list on an in-memory IndexedDB.
 - `manualWork.test.ts`: works added by hand: cover resizing, title and year, survival of the cover through the schema and the export.
