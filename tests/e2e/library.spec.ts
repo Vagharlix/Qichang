@@ -92,6 +92,48 @@ test('shares a list as a file that a friend imports', async ({ page, browser, ba
   await friend.close()
 })
 
+test('backs up every list in one file and restores it elsewhere, without duplicates', async ({ page, browser, baseURL }) => {
+  // Rien à sauvegarder dans une bibliothèque vide.
+  await page.goto('/lists')
+  await expect(page.locator('#try-sample')).toBeVisible()
+  await expect(page.locator('#back-up')).toHaveCount(0)
+
+  await openSample(page)
+  const [a] = await itemIds(unranked(page))
+  await card(page, a).focus()
+  await page.keyboard.press('2')
+  await newList(page, 'manhwa', 'Webtoons')
+  await page.locator('nav a[href="/lists"]').click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#back-up').click(),
+  ])
+  expect(download.suggestedFilename()).toMatch(/^tiermaker-backup-\d{4}-\d{2}-\d{2}\.json$/)
+  const file = (await download.path())!
+
+  // Dans un autre navigateur, tout revient, avec le classement.
+  const elsewhere = await browser.newPage({ baseURL })
+  await routeCovers(elsewhere)
+  const lists = elsewhere.locator('[data-list-id]')
+  await elsewhere.goto('/lists')
+  await elsewhere.locator('#import-json').setInputFiles(file)
+  await expect(lists).toHaveCount(2)
+  await expect(toasts(elsewhere)).toHaveCount(1)
+  await lists.filter({ hasText: 'Light novels (sample)' }).getByRole('link').click()
+  await expect.poll(() => itemIds(tier(elsewhere, 1))).toEqual([a])
+
+  // Restaurée encore, la sauvegarde ne remet que la liste supprimée entre-temps.
+  await elsewhere.goto('/lists')
+  await action(lists.filter({ hasText: 'Webtoons' }), 'menu').click()
+  await action(elsewhere, 'delete').click()
+  await elsewhere.locator('#confirm-delete').click()
+  await expect(lists).toHaveCount(1)
+  await elsewhere.locator('#import-json').setInputFiles(file)
+  await expect(lists).toHaveCount(2)
+  await expect(lists.filter({ hasText: 'Webtoons' })).toHaveCount(1)
+  await elsewhere.close()
+})
+
 test('refuses a file that is not a tierlist', async ({ page }) => {
   await page.goto('/lists')
   await page.locator('#import-json').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":"world"}') })
