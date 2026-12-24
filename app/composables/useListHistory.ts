@@ -53,10 +53,10 @@ export function useListHistory(list: Ref<TierList>) {
   /** Retire une œuvre de toutes les étapes, et les étapes qui ne changent plus rien sans elle. */
   function forget(itemId: string) {
     record()
-    const clean = (record: Step): Step => markRaw({ ...record, snapshot: withoutItem(record.snapshot, itemId) })
+    const clean = (state: Step): Step => markRaw({ ...state, snapshot: withoutItem(state.snapshot, itemId) })
     const current = clean(last.value)
     const cleanStack = (steps: Step[]) => steps.map(clean)
-      .filter((record, index, all) => !sameSnapshot(record.snapshot, (all[index - 1] ?? current).snapshot))
+      .filter((state, index, all) => !sameSnapshot(state.snapshot, (all[index - 1] ?? current).snapshot))
     last.value = current
     undoStack.value = cleanStack(undoStack.value)
     redoStack.value = cleanStack(redoStack.value)
