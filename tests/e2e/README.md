@@ -33,7 +33,8 @@ A button that opens a menu takes a `data-action`, never an `id`: the menu is nam
 
 ### `library.spec.ts`
 
-- Changes kept after a reload.
+- Changes kept after a reload, even one made just before leaving the page.
+- A list only looked at keeps its place in the library.
 - Lists created, renamed, duplicated and deleted.
 - A list shared as a file and imported by someone else, in a separate browser profile, by dropping it on the page.
 - Every list backed up in one file, restored in a separate browser profile, then restored again: only the list deleted since comes back.

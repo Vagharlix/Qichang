@@ -35,7 +35,7 @@ One Nuxt 4 application, one Docker image:
 A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items` record: each item keeps a snapshot of its work (`MediaSummary`: titles, cover address, year, ids on every known source), so a list opens without any request.
 
 - **Storage**: Dexie, tables `lists` and `details` (`app/utils/db.ts`). IndexedDB cannot store Vue proxies: `plainList()` before every write.
-- **Autosave**: the store writes 400 ms after the last change, and at once when the page is hidden or closed. Opening a list goes through `parseTierList`, which repairs placements.
+- **Autosave**: the store writes 400 ms after the last change, and at once when the page is hidden or closed. A closing page drops the writes in progress, so `saveListOnExit` commits its own without waiting for the answer. Opening a list goes through `parseTierList`, which repairs placements, and is not a change: the list keeps its date.
 - **Undo and redo**: `useListHistory` keeps the last 100 states of the open list in memory, on VueUse's `useManualRefHistory`; what a state holds and how two states compare is in `app/utils/history.ts`. The store's watcher records one step per action, whatever changed the list, so a new action needs nothing more. Works are shared between the states, not copied. Text typed or a colour adjusted without a 1 s pause is one step. An item removed because its details revealed a duplicate is taken out of every state.
 - **Library**: `useLibrary` follows the table (`liveQuery`) and builds summaries.
 - **Shared file**: the `.json` export is the list itself. An import always gets a new id, so nothing is overwritten.
