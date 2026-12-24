@@ -178,6 +178,18 @@ test('undoes and redoes a drag, a removal, a deleted tier and a renaming, one st
   await page.keyboard.press('Control+Shift+z')
   await expect.poll(() => tierLabels(page)).toEqual(['S', 'Great', 'B', 'C', 'D', 'F'])
 
+  // Une couleur personnalisée s'annule aussi, sans quitter l'éditeur du tier.
+  const first = action(page.locator('[data-tier-id]').first(), 'edit-tier')
+  const custom = (await openTierEditor(page, 0)).locator('input[type="color"]')
+  await custom.focus()
+  await custom.fill('#00ff00')
+  await expect(first).toHaveCSS('background-color', 'rgb(0, 255, 0)')
+  await page.keyboard.press('Control+z')
+  await expect(first).toHaveCSS('background-color', 'rgb(255, 127, 127)')
+  await expect(custom).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(custom).toHaveCount(0)
+
   // Un nouveau changement après une annulation remplace ce qui pouvait être rétabli.
   await page.keyboard.press('Control+z')
   await page.locator('#add-tier').click()
