@@ -85,6 +85,15 @@ test('imports a public AniList list into Unranked, then by score', async ({ page
   await page.locator('#import-confirm').click()
   await expect(page.locator('#unranked-heading')).toContainText('(4)')
   await waitForSave(page)
+
+  // Chaque import s'annule et se rétablit d'un coup.
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('#unranked-heading')).toContainText('(3)')
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('#unranked-heading')).toContainText('(0)')
+  await page.keyboard.press('Control+y')
+  await expect(page.locator('#unranked-heading')).toContainText('(3)')
+  await expect(page.locator('#announcement')).toContainText('3 works')
 })
 
 test('imports a MyAnimeList export by score through AniList', async ({ page }) => {

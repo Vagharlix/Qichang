@@ -27,6 +27,7 @@ A button that opens a menu takes a `data-action`, never an `id`: the menu is nam
 - The same moves with the keyboard, the focus staying on the cover.
 - Moves from the cover menu and from the details panel.
 - Tiers edited, added and deleted; a tier dragged by its handle with its covers.
+- Undo and redo of a drag, a removal, a deleted tier and a renaming, one step each, with the focus and the announcement; `Ctrl` + `Z` left to text fields; ignored during a drag and behind a window.
 - PNG export: the covers are really drawn (pixels read back). JPEG export from *Share*.
 - A cover that cannot be loaded: placeholder and warning.
 
@@ -42,11 +43,12 @@ A button that opens a menu takes a `data-action`, never an `id`: the menu is nam
 
 - Results of several sources merged without duplicates, one added from its preview.
 - A result dragged into a tier, others added with the keyboard.
+- A duplicate revealed by the details of a work, never brought back by undo.
 - A busy source named while the others still show their results.
 - A work added by hand, with a cover from the computer, when nothing is found.
 
 ### `import.spec.ts`
 
-- A public AniList list, into Unranked then by score.
+- A public AniList list, into Unranked then by score, each import undone at once.
 - A MyAnimeList export by score, with the works left out named.
 - The list exported as a spreadsheet.

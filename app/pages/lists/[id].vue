@@ -3,9 +3,11 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 import type { ItemSize, TitleLanguage } from '#shared/types/tierlist'
 import { plural } from '#shared/utils/text'
 import { downloadBlob, fileNameFor, formatBytes } from '~/utils/download'
+import { ITEM_DRAG_OPTIONS } from '~/utils/dragOptions'
 import { downloadListCsv, downloadListJson } from '~/utils/exportFile'
 import type { ExportFormat } from '~/utils/exportImage'
 import { exportTierListImage, FILE_EXTENSIONS } from '~/utils/exportImage'
+import { focusItem } from '~/utils/focus'
 import { CATEGORY_LABELS } from '~/utils/tierPresets'
 
 const route = useRoute()
@@ -20,6 +22,23 @@ useHead({ title: () => (store.ready ? `${store.list.title} · TierMaker` : 'Tier
 
 watch(() => route.params.id, id => store.open(String(id)), { immediate: true })
 onBeforeRouteLeave(() => store.flush())
+
+/** Au clavier, le focus suit l'œuvre qui revient ou qui bouge ; les boutons, eux, gardent le leur. */
+function travelWithFocus(direction: 'undo' | 'redo') {
+  // Rien pendant qu'on glisse une couverture (SortableJS perdrait le fil), ni derrière une fenêtre
+  // qui cache la liste.
+  if (document.querySelector(`.${ITEM_DRAG_OPTIONS.dragClass}, [data-slot="overlay"]`)) return
+  const focused = document.activeElement
+  const itemId = store.travel(direction, focused instanceof HTMLElement ? focused.dataset.itemId : undefined)
+  if (itemId) focusItem(itemId)
+}
+
+// Dans un champ de texte, ces raccourcis restent ceux du champ.
+defineShortcuts({
+  meta_z: () => travelWithFocus('undo'),
+  meta_shift_z: () => travelWithFocus('redo'),
+  ctrl_y: () => travelWithFocus('redo'),
+})
 
 const sizeItems: { label: string, value: ItemSize }[] = [
   { label: 'Small', value: 'small' },
@@ -168,6 +187,12 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
         </div>
 
         <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Tierlist actions">
+          <UTooltip text="Undo" :kbds="['meta', 'z']">
+            <UButton id="undo" icon="i-lucide-undo-2" aria-label="Undo" color="neutral" variant="outline" :disabled="!store.canUndo" @click="store.travel('undo')" />
+          </UTooltip>
+          <UTooltip text="Redo" :kbds="['meta', 'shift', 'z']">
+            <UButton id="redo" icon="i-lucide-redo-2" aria-label="Redo" color="neutral" variant="outline" :disabled="!store.canRedo" @click="store.travel('redo')" />
+          </UTooltip>
           <UButton id="add-tier" icon="i-lucide-plus" label="Add tier" color="neutral" variant="outline" @click="store.addTier()" />
           <UButton id="open-import" icon="i-lucide-import" label="Import list" color="neutral" variant="outline" @click="importOpen = true" />
 
@@ -215,6 +240,7 @@ const shareItems = computed<DropdownMenuItem[][]>(() => [
             <li><UKbd value="1" />–<UKbd value="9" /> move the focused cover to that tier, <UKbd value="0" /> back to Unranked</li>
             <li><UKbd value="alt" /> + arrows move it within or between tiers; arrows alone move the focus</li>
             <li><UKbd value="enter" /> shows its details, <UKbd value="delete" /> removes it; right-click opens the menu</li>
+            <li><UKbd value="meta" /> + <UKbd value="z" /> undoes the last change to the list, <UKbd value="meta" /> + <UKbd value="shift" /> + <UKbd value="z" /> or <UKbd value="ctrl" /> + <UKbd value="y" /> redoes it</li>
             <li><UKbd value="/" /> goes to the search box; on a result, <UKbd value="1" />–<UKbd value="9" /> adds it to that tier and <UKbd value="0" /> to Unranked</li>
           </ul>
         </details>

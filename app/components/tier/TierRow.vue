@@ -30,6 +30,11 @@ function setColor(event: Event) {
   store.updateTier(props.tierId, { color: (event.target as HTMLInputElement).value })
 }
 
+/** Couleur choisie : le champ rend le focus, sinon il garderait Ctrl+Z pour lui comme un champ de texte. */
+function leaveColorField(event: Event) {
+  (event.target as HTMLInputElement).blur()
+}
+
 function insertTier(offset: 0 | 1) {
   store.addTier(undefined, props.index + offset)
   editorOpen.value = false
@@ -76,7 +81,7 @@ function deleteTier() {
               />
               <label class="relative size-6 cursor-pointer overflow-hidden rounded-sm border border-default" title="Custom colour">
                 <span class="sr-only">Custom colour</span>
-                <input type="color" :value="tier.color" class="absolute inset-0 size-full cursor-pointer opacity-0" @input="setColor">
+                <input type="color" :value="tier.color" class="absolute inset-0 size-full cursor-pointer opacity-0" @input="setColor" @change="leaveColorField">
                 <UIcon name="i-lucide-pipette" class="size-full p-1 text-muted" />
               </label>
             </div>

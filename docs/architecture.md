@@ -21,7 +21,7 @@ One Nuxt 4 application, one Docker image:
 | `app/components/import/` | `ImportModal`: reads the list and adds the works; `ImportReview`: what was found, what is left out and why, statuses and placement; `ImportWorkLinks`: the works left out, linked to their page |
 | `app/components/library/` | library cards, new list window |
 | `app/components/CoverImage.vue` | the only `<img>` for covers |
-| `app/composables/` | `useLibrary` (live summaries), `useWorkSearch` (search as you type), `useMediaDetails` (preview details) |
+| `app/composables/` | `useLibrary` (live summaries), `useListHistory` (undo and redo), `useWorkSearch` (search as you type), `useMediaDetails` (preview details) |
 | `app/stores/tierlist.ts` | the open list: changes, autosave, announcements for screen readers |
 | `app/utils/` | pure logic and browser services: list operations, storage, exports |
 | `app/utils/search/` | how to query each source (`sources.ts`), AniList and Kitsu clients, request errors, merge without duplicates |
@@ -36,6 +36,7 @@ A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items
 
 - **Storage**: Dexie, tables `lists` and `details` (`app/utils/db.ts`). IndexedDB cannot store Vue proxies: `plainList()` before every write.
 - **Autosave**: the store writes 400 ms after the last change, and at once when the page is hidden or closed. Opening a list goes through `parseTierList`, which repairs placements.
+- **Undo and redo**: `useListHistory` keeps the last 100 states of the open list in memory, on VueUse's `useManualRefHistory`; what a state holds and how two states compare is in `app/utils/history.ts`. The store's watcher records one step per action, whatever changed the list, so a new action needs nothing more. Works are shared between the states, not copied. Text typed or a colour adjusted without a 1 s pause is one step. An item removed because its details revealed a duplicate is taken out of every state.
 - **Library**: `useLibrary` follows the table (`liveQuery`) and builds summaries.
 - **Shared file**: the `.json` export is the list itself. An import always gets a new id, so nothing is overwritten.
 - **Works added by hand**: provider `custom`, a random id, a cover reduced in the browser and kept in the list as a data URL.
@@ -110,6 +111,7 @@ On every pull request and every push to `dev`, on `ubuntu-24.04`. Node comes fro
 - **vue-draggable-plus replaces the array** (it emits a copy) instead of mutating it: always a `v-model` on a get/set `computed` that goes through the store (`setContainerItems`), never `:model-value` alone.
 - **A component rendered in a SortableJS list has exactly one root element and no HTML comment at the root of its template.** Otherwise Vue makes it a fragment in development and can no longer remove the node SortableJS moved: covers appear twice while the state is right.
 - **SortableJS runs with `forceFallback`** (emulated pointer events), the same for every pointer and drivable by Playwright, unlike native drag and drop. It samples the pointer every 50 ms: move the mouse in small steps in a test (`dragWithMouse`).
+- **Changing the list while a cover is dragged leaves it on screen twice**: SortableJS still holds the old node. The undo shortcuts do nothing during a drag.
 - **A search result dropped into a tier** arrives in the `v-model` under a temporary id (`result:…`), which `setContainerItems` replaces with a real item.
 - **Covers are requested in one CORS mode only**, through `<CoverImage>`: see [the lost covers analysis](history/COVER-CORS-CACHE-RCA.md).
 - **The Content-Security-Policy exists in production only**: an API or image host missing from the registry of sources works with `pnpm dev` and is blocked once built. Zod runs in `jitless` mode because the policy forbids `new Function`.
