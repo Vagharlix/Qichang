@@ -39,6 +39,7 @@ A `TierList` holds its tiers (ordered item ids), its Unranked ids, and an `items
 - **Undo and redo**: `useListHistory` keeps the last 100 states of the open list in memory, on VueUse's `useManualRefHistory`; what a state holds and how two states compare is in `app/utils/history.ts`. The store's watcher records one step per action, whatever changed the list, so a new action needs nothing more. Works are shared between the states, not copied. Text typed or a colour adjusted without a 1 s pause is one step. An item removed because its details revealed a duplicate is taken out of every state.
 - **Library**: `useLibrary` follows the table (`liveQuery`) and builds summaries.
 - **Shared file**: the `.json` export is the list itself. An import always gets a new id, so nothing is overwritten.
+- **Backup**: `app/utils/backup.ts` puts every stored list in one file, `{ backupVersion: 1, lists }`, opened like a shared file ([decision 0019](decisions/0019-backup-file.md)). Each list goes through `parseTierList` on its own, so one that cannot be read does not block the others. A list keeps its id and dates; one with the same content as a stored list is left out, one whose id is taken by another version gets a new id. All are written in one transaction.
 - **Works added by hand**: provider `custom`, a random id, a cover reduced in the browser and kept in the list as a data URL.
 
 ## Finding works

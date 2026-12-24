@@ -25,10 +25,16 @@ export function restoreSnapshot(list: TierList, snapshot: ListSnapshot): TierLis
   return { ...list, ...takeSnapshot(snapshot) }
 }
 
-/** Chaque œuvre est dans un tier ou dans la réserve : comparer les identifiants placés suffit. */
+/**
+ * Un texte égal pour deux contenus égaux. Chaque œuvre est dans un tier ou dans la réserve : les
+ * identifiants placés suffisent.
+ */
+export function snapshotKey({ title, tiers, unrankedItemIds, settings }: ListSnapshot): string {
+  return JSON.stringify([title, tiers, unrankedItemIds, settings])
+}
+
 export function sameSnapshot(a: ListSnapshot, b: ListSnapshot): boolean {
-  const content = ({ title, tiers, unrankedItemIds, settings }: ListSnapshot) => JSON.stringify([title, tiers, unrankedItemIds, settings])
-  return content(a) === content(b)
+  return snapshotKey(a) === snapshotKey(b)
 }
 
 /**

@@ -60,7 +60,7 @@ GitHub pauses scheduled workflows after 60 days without activity on the reposito
 - **Image proxy** (`/api/img`): HTTPS only, five known image hosts, no redirect, raster images only (no SVG), 5 MB and 10 s at most. The query string is dropped, so one cover is cached once. The cache is capped (`NUXT_IMAGE_CACHE_MAX_MB`).
 - **Per-visitor limits** on `/api/*`: 1,000 requests in a burst then 600 a minute; 40 then 30 a minute for MangaUpdates and RanobeDB (about half their budget); 2,000 then 300 a minute for covers fetched from a CDN (covers already in the cache are not limited). Above that, the visitor gets a 429 with `Retry-After`, and imports wait instead of failing. Tested: MyAnimeList exports of 1,000 anime and 1,000 manga import in about 4 s each without reaching a limit.
 - **Headers** on every page: a Content-Security-Policy (scripts from the site only, images from the site and the AniList and MyAnimeList CDNs, API calls to AniList and Kitsu only, no framing), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. HSTS comes from the HTTPS proxy (`deploy/Caddyfile`).
-- **Shared files**: validated on import (20 MB and 5,000 works at most); covers from other sites are dropped.
+- **Shared files**: validated on import (200 MB a file, for backups, and 5,000 works a list at most); covers from other sites are dropped.
 
 ## Load on the sources
 
