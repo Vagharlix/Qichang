@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { action, card, COVER_RGB, dragWithMouse, itemIds, openSample, routeCovers, tier, tierLabels, toasts, unranked } from './helpers'
+import { action, card, COVER_RGB, dragWithMouse, itemIds, openSample, routeCovers, tier, tierLabels, toasts, unranked, waitForSave } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await routeCovers(page)
@@ -123,6 +123,73 @@ test('moves a tier by dragging its handle, with its covers', async ({ page }) =>
   // Les flèches font la même chose au clavier.
   await action(page.locator('[data-tier-id]').first(), 'move-down').click()
   await expect.poll(() => tierLabels(page)).toEqual(['S', 'C', 'A', 'B', 'D', 'F'])
+})
+
+test('undoes and redoes a drag, a removal, a deleted tier and a renaming, one step each', async ({ page }) => {
+  await openSample(page)
+  const start = await itemIds(unranked(page))
+  const [a, b] = start
+  const undo = page.locator('#undo')
+  const redo = page.locator('#redo')
+  await expect(undo).toBeDisabled()
+  await expect(redo).toBeDisabled()
+
+  // Un glissement d'un conteneur à l'autre est une seule étape.
+  await dragWithMouse(page, card(page, a), tier(page, 0))
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => itemIds(unranked(page))).toEqual(start)
+  await expect(tier(page, 0).locator('[data-item-id]')).toHaveCount(0)
+  await expect(card(page, a)).toBeFocused()
+  await expect(page.locator('#announcement')).toContainText('Classroom of the Elite: Unranked, position 1')
+  await expect(undo).toBeDisabled()
+  await page.keyboard.press('Control+y')
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await expect(redo).toBeDisabled()
+
+  // Une œuvre retirée revient à sa place, avec le focus.
+  await card(page, b).focus()
+  await page.keyboard.press('Delete')
+  await expect(card(page, b)).toHaveCount(0)
+  await page.keyboard.press('Control+z')
+  await expect(card(page, b)).toBeFocused()
+  await expect.poll(() => itemIds(unranked(page))).toEqual(start.slice(1))
+
+  // Un tier supprimé revient avec sa couverture. Le bouton garde le focus.
+  await action(await openTierEditor(page, 0), 'delete-tier').click()
+  await expect.poll(() => tierLabels(page)).toEqual(['A', 'B', 'C', 'D', 'F'])
+  await undo.click()
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'A', 'B', 'C', 'D', 'F'])
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await expect(undo).toBeFocused()
+
+  // Un nom tapé lettre par lettre est une seule étape ; dans le champ, Ctrl+Z reste celui du texte.
+  const label = (await openTierEditor(page, 1)).locator('input[type="text"]')
+  await label.press('End')
+  await label.pressSequentially('BCD')
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'ABCD', 'B', 'C', 'D', 'F'])
+  await label.press('Control+z')
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await label.fill('Great')
+  await page.keyboard.press('Escape')
+  await expect(label).toHaveCount(0)
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'A', 'B', 'C', 'D', 'F'])
+  await page.keyboard.press('Control+Shift+z')
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'Great', 'B', 'C', 'D', 'F'])
+
+  // Un nouveau changement après une annulation remplace ce qui pouvait être rétabli.
+  await page.keyboard.press('Control+z')
+  await page.locator('#add-tier').click()
+  await expect(redo).toBeDisabled()
+
+  // L'état annulé est enregistré comme un autre ; l'historique, lui, s'arrête avec la page.
+  await page.keyboard.press('Control+z')
+  await waitForSave(page)
+  await page.reload()
+  await expect.poll(() => tierLabels(page)).toEqual(['S', 'A', 'B', 'C', 'D', 'F'])
+  await expect.poll(() => itemIds(tier(page, 0))).toEqual([a])
+  await expect(undo).toBeDisabled()
 })
 
 function pngSize(png: Buffer) {

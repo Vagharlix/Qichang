@@ -104,6 +104,32 @@ test('merges the sources without duplicates and adds a result from its preview',
   await expect(result(page, 'anilist:99026')).toHaveAttribute('data-in-list', 'true')
 })
 
+test('never brings back a duplicate that the details revealed', async ({ page }) => {
+  await routeSources(page, {
+    anilist: [aniListMedia(99026, 'The Apothecary Diaries')],
+    ranobedb: [serverResult('ranobedb', '3768', 'Diaries of Maomao')],
+  })
+  await newList(page, 'novel')
+  await searchBox(page).fill('diaries')
+  await expect(results(page)).toHaveCount(2)
+  await result(page, 'anilist:99026').focus()
+  await page.keyboard.press('1')
+  await expect.poll(async () => (await itemIds(tier(page, 0))).length).toBe(1)
+
+  // La fiche de RanobeDB donne l'identifiant AniList : l'œuvre était déjà là, elle est retirée.
+  await result(page, 'ranobedb:3768').focus()
+  await page.keyboard.press('2')
+  await expect(page.locator('#announcement')).toContainText('Diaries of Maomao was already in tier S')
+  await expect(page.locator('[data-item-id]')).toHaveCount(1)
+
+  // Annuler défait l'ajout précédent, sans repasser par le doublon.
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('[data-item-id]')).toHaveCount(0)
+  await page.keyboard.press('Control+y')
+  await expect(page.locator('[data-item-id]')).toHaveCount(1)
+  await expect(page.locator('#redo')).toBeDisabled()
+})
+
 test('drags a result into a tier and adds others with the keyboard', async ({ page }) => {
   await routeSources(page, {
     anilist: [aniListMedia(1, 'First Novel'), aniListMedia(2, 'Second Novel'), aniListMedia(3, 'Third Novel')],
