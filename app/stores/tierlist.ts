@@ -3,7 +3,7 @@ import type { SearchResult } from '#shared/types/search'
 import type { MediaSummary, Tier, TierItem, TierList } from '#shared/types/tierlist'
 import { parseTierList } from '#shared/schemas/tierlist'
 import { plural } from '#shared/utils/text'
-import { plainList, useDb } from '~/utils/db'
+import { plainList, saveListOnExit, useDb } from '~/utils/db'
 import { loadDetails, rememberDetails } from '~/utils/details'
 import { movedItems } from '~/utils/history'
 import { newId } from '~/utils/ids'
@@ -76,7 +76,10 @@ export const useTierlistStore = defineStore('tierlist', () => {
   }
 
   if (import.meta.client) {
-    useEventListener(window, 'pagehide', () => void flush())
+    useEventListener(window, 'pagehide', () => {
+      // Pas après une erreur : la liste a pu être supprimée depuis dans la bibliothèque.
+      if (ready.value && (saveState.value === 'pending' || saveState.value === 'saving')) saveListOnExit(useDb(), list.value)
+    })
     useEventListener(document, 'visibilitychange', () => {
       if (document.visibilityState === 'hidden') void flush()
     })
@@ -101,6 +104,9 @@ export const useTierlistStore = defineStore('tierlist', () => {
       }
       list.value = parsed.list
       loadedId.value = parsed.list.id
+      // Les surveillances voient arriver la liste avant qu'elle soit prête : l'ouvrir n'est pas la
+      // modifier.
+      await nextTick()
       status.value = 'ready'
       saveState.value = 'saved'
       history.restart()

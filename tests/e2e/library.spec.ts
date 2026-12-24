@@ -20,6 +20,48 @@ test('keeps changes after a reload', async ({ page }) => {
   await expect(page).toHaveTitle('My light novels · TierMaker')
 })
 
+test('keeps a change made just before leaving the page', async ({ page }) => {
+  await openSample(page)
+  await waitForSave(page)
+  const [a, b] = await itemIds(unranked(page))
+  await card(page, a).focus()
+  await page.keyboard.press('2')
+  // Sans attendre l'enregistrement automatique : page rechargée, puis autre adresse.
+  await page.reload()
+  await expect.poll(() => itemIds(tier(page, 1))).toEqual([a])
+
+  const url = page.url()
+  await card(page, b).focus()
+  await page.keyboard.press('2')
+  await page.goto('/about')
+  await page.goto(url)
+  await expect.poll(() => itemIds(tier(page, 1))).toEqual([a, b])
+})
+
+test('looking at a list does not count as changing it', async ({ page }) => {
+  await openSample(page)
+  const older = page.url().split('/').at(-1)!
+  await waitForSave(page)
+  await newList(page, 'manhwa', 'Newer')
+  const newer = page.url().split('/').at(-1)!
+
+  const order = () => page.locator('[data-list-id]').evaluateAll(cards => cards.map(card => card.getAttribute('data-list-id')))
+  await page.locator('nav a[href="/lists"]').click()
+  await expect.poll(order).toEqual([newer, older])
+  await page.locator(`[data-list-id="${older}"]`).getByRole('link').click()
+  await expect(page.locator('#unranked-heading')).toContainText('(12)')
+  const [a] = await itemIds(unranked(page))
+  await page.locator('nav a[href="/lists"]').click()
+  await expect.poll(order).toEqual([newer, older])
+
+  // Un vrai changement, lui, fait remonter la liste.
+  await page.locator(`[data-list-id="${older}"]`).getByRole('link').click()
+  await card(page, a).focus()
+  await page.keyboard.press('1')
+  await page.locator('nav a[href="/lists"]').click()
+  await expect.poll(order).toEqual([older, newer])
+})
+
 test('creates, renames, duplicates and deletes lists from the library', async ({ page }) => {
   await newList(page, 'manhwa', 'Webtoons')
   await expect(page.locator('[data-category="manhwa"]')).toBeVisible()
