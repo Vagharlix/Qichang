@@ -80,7 +80,7 @@ describe('restoreSummary', () => {
 
   it('says what came back and what did not', () => {
     expect(restoreSummary({ ...nothing, added: 4 })).toEqual({ title: '4 tierlists restored', description: undefined })
-    expect(restoreSummary({ ...nothing, present: 1 })).toEqual({ title: 'Nothing to restore', description: '1 tierlist was already here.' })
+    expect(restoreSummary({ ...nothing, present: 1 })).toEqual({ title: 'No tierlist restored', description: '1 tierlist was already here.' })
     expect(restoreSummary({ ...nothing, added: 2, present: 3, changed: ['A'], unreadable: ['B', 'C'], repaired: 1 })).toEqual({
       title: '2 tierlists restored',
       description: '3 tierlists were already here. Changed since the backup, so both versions are kept: “A”. Could not be read: “B”, “C”. Some inconsistent entries were fixed.',
