@@ -81,9 +81,13 @@ export async function restoreBackup(db: TierMakerDb, data: unknown): Promise<Res
   return result
 }
 
+/** Au-delà, le message dépasserait l'écran : les titres suivants sont comptés. */
+const MAX_NAMES = 5
+
 /** Le message affiché après une restauration : ce qui est revenu, et ce qui ne l'est pas. */
 export function restoreSummary({ added, present, changed, unreadable, repaired }: Extract<RestoreResult, { ok: true }>) {
-  const names = (titles: string[]) => titles.map(title => `“${title}”`).join(', ')
+  const names = (titles: string[]) =>
+    titles.slice(0, MAX_NAMES).map(title => `“${title}”`).join(', ') + (titles.length > MAX_NAMES ? ` and ${titles.length - MAX_NAMES} more` : '')
   const details = [
     present && `${plural(present, 'tierlist')} ${present === 1 ? 'was' : 'were'} already here.`,
     changed.length && `Changed since the backup, so both versions are kept: ${names(changed)}.`,

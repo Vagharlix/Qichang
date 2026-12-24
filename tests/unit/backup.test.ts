@@ -85,5 +85,6 @@ describe('restoreSummary', () => {
       title: '2 tierlists restored',
       description: '3 tierlists were already here. Changed since the backup, so both versions are kept: “A”. Could not be read: “B”, “C”. Some inconsistent entries were fixed.',
     })
+    expect(restoreSummary({ ...nothing, unreadable: ['1', '2', '3', '4', '5', '6', '7'] }).description).toBe('Could not be read: “1”, “2”, “3”, “4”, “5” and 2 more.')
   })
 })
