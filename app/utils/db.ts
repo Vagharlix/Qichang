@@ -42,6 +42,16 @@ export function plainList(list: TierList): TierList {
   return JSON.parse(JSON.stringify(list)) as TierList
 }
 
+/**
+ * Écrit une liste pendant que la page se ferme. Le navigateur abandonne alors les écritures en
+ * cours, sauf si elles sont validées sans attendre leur réponse, ce que Dexie ne sait pas faire.
+ */
+export function saveListOnExit(db: TierMakerDb, list: TierList): void {
+  const transaction = db.backendDB().transaction('lists', 'readwrite')
+  transaction.objectStore('lists').put(plainList(list))
+  transaction.commit()
+}
+
 /** Demande au navigateur de ne pas effacer nos données quand la place manque. Sans garantie ni message. */
 export async function requestPersistentStorage(): Promise<boolean> {
   try {
