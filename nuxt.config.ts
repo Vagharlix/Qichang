@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      title: 'TierMaker',
+      title: 'Qichang',
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
       meta: [{ name: 'description', content: 'Personal tierlists for anime, manga, manhwa and light novels. No account needed.' }],
     },

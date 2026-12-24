@@ -2,7 +2,7 @@
 
 These instructions apply to the entire repository.
 
-TierMaker (a provisional name) is a website for personal tierlists of anime, manga, manhwa / manhua / webtoons and light / web novels, for computers only: Nuxt 4 (Vue 3, TypeScript strict), Nuxt UI 4, Tailwind 4, Pinia and Dexie in the browser, Nitro on the server, shipped as one Docker image. No accounts and no server database: lists live in the visitor's browser. The owner decides, reviews and merges.
+Qichang is a website for personal tierlists of anime, manga, manhwa / manhua / webtoons and light / web novels, for computers only: Nuxt 4 (Vue 3, TypeScript strict), Nuxt UI 4, Tailwind 4, Pinia and Dexie in the browser, Nitro on the server, shipped as one Docker image. No accounts and no server database: lists live in the visitor's browser. The owner decides, reviews and merges.
 
 ## Working agreement
 

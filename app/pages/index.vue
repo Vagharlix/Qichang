@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { CATEGORY_LABELS } from '~/utils/tierPresets'
 
-useHead({ title: 'TierMaker' })
+useHead({ title: 'Qichang' })
 </script>
 
 <template>
   <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-4 py-12">
     <div class="space-y-3">
       <h1 class="text-4xl font-bold tracking-tight">
-        TierMaker
+        Qichang
       </h1>
       <p class="text-lg text-muted">
         Rank the anime, manga, manhwa and novels you have read or watched. No account needed:

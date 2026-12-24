@@ -1,14 +1,14 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { TierMakerDb } from '../../app/utils/db'
+import { QichangDb } from '../../app/utils/db'
 import {
   createList, createSampleList, deleteList, duplicateList, importList, renameList, summarizeList,
 } from '../../app/utils/library'
 
-let db: TierMakerDb
+let db: QichangDb
 
 beforeEach(() => {
-  db = new TierMakerDb(`test-${Math.random()}`)
+  db = new QichangDb(`test-${Math.random()}`)
 })
 
 afterEach(async () => {
@@ -16,6 +16,10 @@ afterEach(async () => {
 })
 
 describe('library', () => {
+  it('keeps the database of the former name, where the visitors have their lists', () => {
+    expect(new QichangDb().name).toBe('tiermaker')
+  })
+
   it('creates, renames, duplicates and deletes lists', async () => {
     const list = await createList(db, 'manhwa')
     expect(list.title).toBe('My manhwa tierlist')

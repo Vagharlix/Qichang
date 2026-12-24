@@ -1,6 +1,6 @@
 ---
 name: add-source
-description: Add a data source of works (a site or API with search, details and covers) to TierMaker, or change how an existing one is queried. Use when the owner asks to search or import from another site ("ajoute la source X", "cherche aussi sur Y").
+description: Add a data source of works (a site or API with search, details and covers) to Qichang, or change how an existing one is queried. Use when the owner asks to search or import from another site ("ajoute la source X", "cherche aussi sur Y").
 ---
 
 # Add a source

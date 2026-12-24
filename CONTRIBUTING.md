@@ -1,4 +1,4 @@
-# Contributing to TierMaker
+# Contributing to Qichang
 
 Thank you for considering a contribution. This guide explains how to set up a development checkout, run the checks, and submit a change.
 

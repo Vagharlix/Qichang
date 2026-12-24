@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/favicon.svg" width="128" alt="TierMaker logo: coloured tier bars on a violet tile">
+  <img src="public/favicon.svg" width="128" alt="Qichang logo: the character 夯, written with a brush">
 </p>
 
-<h1 align="center">TierMaker</h1>
+<h1 align="center">Qichang</h1>
 
 <p align="center">
   <b>Rank the anime, manga, manhwa and light novels you have read and watched, in tierlists of your own.</b><br>
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Vagharlix/TierMaker/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Vagharlix/TierMaker?label=version&color=8b5cf6"></a>
+  <a href="https://github.com/Vagharlix/Qichang/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Vagharlix/Qichang?label=version&color=8b5cf6"></a>
   <a href="#host-it-in-30-seconds"><img alt="Docker image for amd64 and arm64" src="https://img.shields.io/badge/docker-amd64%20%C2%B7%20arm64-222637"></a>
   <a href="#four-categories"><img alt="4 categories" src="https://img.shields.io/badge/categories-4-8b5cf6"></a>
   <a href="#your-lists-stay-with-you"><img alt="No account" src="https://img.shields.io/badge/account-none-222637"></a>
-  <a href="https://github.com/Vagharlix/TierMaker/actions/workflows/checks.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Vagharlix/TierMaker/checks.yml?branch=dev&label=build"></a>
+  <a href="https://github.com/Vagharlix/Qichang/actions/workflows/checks.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Vagharlix/Qichang/checks.yml?branch=dev&label=build"></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
   <a href="#features">Features</a> ·
   <a href="#first-steps">First steps</a> ·
   <a href="#faq">FAQ</a> ·
-  <a href="https://github.com/Vagharlix/TierMaker/issues">Report a bug</a>
+  <a href="https://github.com/Vagharlix/Qichang/issues">Report a bug</a>
 </p>
 
 <p align="center">
@@ -31,10 +31,10 @@
 
 ## Host it in 30 seconds
 
-TierMaker is a website you run yourself, from one Docker image (`linux/amd64` and `linux/arm64`, so a Raspberry Pi works too):
+Qichang is a website you run yourself, from one Docker image (`linux/amd64` and `linux/arm64`, so a Raspberry Pi works too):
 
 ```bash
-docker run -d --name tiermaker -p 127.0.0.1:3000:3000 -v tiermaker-data:/app/.data --restart unless-stopped ghcr.io/vagharlix/tiermaker:latest
+docker run -d --name qichang -p 127.0.0.1:3000:3000 -v qichang-data:/app/.data --restart unless-stopped ghcr.io/vagharlix/qichang:latest
 ```
 
 Then open http://localhost:3000. To update, pull the new image and recreate the container: the lists live in each visitor's browser, the volume only keeps a cache of cover images. `127.0.0.1:` keeps the site on this computer; Docker would otherwise open the port to the whole network, past the firewall.
@@ -92,7 +92,7 @@ No account, no cookies, no ads, no tracking. Lists are saved in your browser as 
 
 ### Made for computers
 
-TierMaker is made for a computer screen, with a mouse and a keyboard. Light and dark themes follow your system.
+Qichang is made for a computer screen, with a mouse and a keyboard. Light and dark themes follow your system.
 
 ## First steps
 
@@ -123,7 +123,7 @@ Only public lists can be read: the import does not sign in to AniList. Check the
 <details>
 <summary><b>How do I get my MyAnimeList export file?</b></summary>
 
-On MyAnimeList, open [Export lists](https://myanimelist.net/panel.php?go=export), export your anime or manga list, and choose the downloaded `.xml.gz` file in TierMaker (no need to extract it). The works are then found on AniList, which knows most of them, and the others on Kitsu and MangaUpdates.
+On MyAnimeList, open [Export lists](https://myanimelist.net/panel.php?go=export), export your anime or manga list, and choose the downloaded `.xml.gz` file in Qichang (no need to extract it). The works are then found on AniList, which knows most of them, and the others on Kitsu and MangaUpdates.
 </details>
 
 <details>
@@ -152,7 +152,7 @@ Yes, it works over plain HTTP on a local network. Browsers may evict the saved l
 
 ## Report a bug or suggest an idea
 
-Open an [issue](https://github.com/Vagharlix/TierMaker/issues) with a screenshot, your browser, and the version of the image you run.
+Open an [issue](https://github.com/Vagharlix/Qichang/issues) with a screenshot, your browser, and the version of the image you run.
 
 ## Documentation
 
@@ -162,7 +162,7 @@ Open an [issue](https://github.com/Vagharlix/TierMaker/issues) with a screenshot
 
 ## Built with AI
 
-TierMaker was created with the help of AI.
+Qichang was created with the help of AI.
 
 I reviewed every plan and set the direction for how the website works.
 
@@ -179,4 +179,4 @@ The logo was made with code. If you are an artist and want to contribute to open
 
 ---
 
-<sub>For personal use. TierMaker is an unofficial fan project, not affiliated with, sponsored or endorsed by AniList, Kitsu, MyAnimeList, MangaUpdates or RanobeDB. Covers, titles and summaries belong to their owners and are shown as provided by these sources. "TierMaker" is a working name.</sub>
+<sub>For personal use. Qichang is an unofficial fan project, not affiliated with, sponsored or endorsed by AniList, Kitsu, MyAnimeList, MangaUpdates or RanobeDB. Covers, titles and summaries belong to their owners and are shown as provided by these sources.</sub>

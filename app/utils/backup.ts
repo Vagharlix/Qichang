@@ -3,21 +3,21 @@ import { z } from 'zod'
 import { parseTierList } from '#shared/schemas/tierlist'
 import type { TierList } from '#shared/types/tierlist'
 import { plural } from '#shared/utils/text'
-import { requestPersistentStorage, type TierMakerDb } from './db'
+import { requestPersistentStorage, type QichangDb } from './db'
 import { snapshotKey } from './history'
 import { newId } from './ids'
 
 export interface Backup {
   backupVersion: 1
-  exportedBy: 'TierMaker'
+  exportedBy: 'Qichang'
   exportedAt: string
   lists: TierList[]
 }
 
 const backupSchema = z.object({ backupVersion: z.literal(1), lists: z.array(z.unknown()) })
 
-export async function createBackup(db: TierMakerDb, now = new Date()): Promise<Backup> {
-  return { backupVersion: 1, exportedBy: 'TierMaker', exportedAt: now.toISOString(), lists: await db.lists.toArray() }
+export async function createBackup(db: QichangDb, now = new Date()): Promise<Backup> {
+  return { backupVersion: 1, exportedBy: 'Qichang', exportedAt: now.toISOString(), lists: await db.lists.toArray() }
 }
 
 /** Une sauvegarde, à la différence du fichier d'une seule liste. */
@@ -42,7 +42,7 @@ type RestoreResult =
  * Remet les listes d'une sauvegarde, sans jamais en remplacer une. Une liste retrouve son
  * identifiant et ses dates, sauf si cet identifiant est pris par une version différente.
  */
-export async function restoreBackup(db: TierMakerDb, data: unknown): Promise<RestoreResult> {
+export async function restoreBackup(db: QichangDb, data: unknown): Promise<RestoreResult> {
   const backup = backupSchema.safeParse(data)
   if (!backup.success) return { ok: false, error: 'This backup was made by another version of the site.' }
 

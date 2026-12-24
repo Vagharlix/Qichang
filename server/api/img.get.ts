@@ -24,7 +24,7 @@ async function fetchUpstream(url: string): Promise<FetchedImage> {
   let response: Response
   try {
     response = await fetch(url, {
-      headers: { 'User-Agent': 'TierMaker/0.1 (image proxy)' },
+      headers: { 'User-Agent': 'Qichang (image proxy)' },
       // Une redirection pourrait mener hors des hôtes acceptés.
       redirect: 'error',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),

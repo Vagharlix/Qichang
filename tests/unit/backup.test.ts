@@ -1,15 +1,15 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createBackup, isBackup, restoreBackup, restoreSummary } from '../../app/utils/backup'
-import { TierMakerDb } from '../../app/utils/db'
+import { QichangDb } from '../../app/utils/db'
 import { createList, createSampleList, deleteList, renameList } from '../../app/utils/library'
 
-let db: TierMakerDb
-let other: TierMakerDb
+let db: QichangDb
+let other: QichangDb
 
 beforeEach(() => {
-  db = new TierMakerDb(`test-${Math.random()}`)
-  other = new TierMakerDb(`test-${Math.random()}`)
+  db = new QichangDb(`test-${Math.random()}`)
+  other = new QichangDb(`test-${Math.random()}`)
 })
 
 afterEach(async () => {

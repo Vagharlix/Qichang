@@ -1,10 +1,10 @@
-# TierMaker behind Caddy, with HTTPS certificates obtained automatically.
+# Qichang behind Caddy, with HTTPS certificates obtained automatically.
 # 1. Point a DNS record (e.g. tierlists.example.com) at this server, ports 80 and 443 open.
 # 2. Put that name in the Caddyfile next to this file.
 # 3. docker compose up -d
 services:
-  tiermaker:
-    image: ghcr.io/vagharlix/tiermaker:latest
+  qichang:
+    image: ghcr.io/vagharlix/qichang:latest
     restart: unless-stopped
     environment:
       # Caddy forwards each visitor's address: the per-visitor limits need it. The port is not
@@ -30,7 +30,7 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
-      - tiermaker
+      - qichang
 
 volumes:
   img-cache:
